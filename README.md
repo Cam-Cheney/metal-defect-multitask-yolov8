@@ -1,6 +1,6 @@
 # YOLOv8-multi-detection-head
 
-This repository is developed for multi-task learning using YOLOv8n backbone with two detection head. The codebase has been developed with ultralytics==8.0.207 and torch==1.13.1+cu117.
+This repository is developed for multi-task learning using YOLOv8n backbone with two detection heads. The codebase has been developed with ultralytics==8.0.105 and torch==1.13.1+cu117.
 
 
 ## Download the data
@@ -42,5 +42,5 @@ cd YOLOv8-multi-detection-head
 conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
 
 # install remaining requirements
-# pip install ultralytics==8.0.207 # do not install, use the provided ultralytics in our repo
+# pip install ultralytics==8.0.105 # do not install, use the provided ultralytics in our repo
 ```
