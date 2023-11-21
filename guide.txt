@@ -1,0 +1,36 @@
+Base directory: ultralytics
+
+Version:
+ultralytics==8.0.105
+torch==1.13.1+cu117
+torchvision==0.14.1
+torchaudio==0.13.1
+pytorch-cuda==11.7
+openvino-2023.1.0
+
+Model
+models/v8/yolov8-multi.yaml # add model yaml
+yolo/engine/model.py # edit task_map
+nn/tasks.py # add MultiBaseModel and MultiModel
+yolo/v8/multi # add MultiTrainer, MultiValidator and MultiPredictor
+yolo/utils/plotting.py # edit plot_results, plot_images and plot_labels functions
+yolo/v8/__init__.py # update __init__
+datasets/multi.yaml # add dataset yaml
+yolo/engine/trainer.py # edit BaseTrainer
+yolo/engine/validator.py # edit BaseValidator
+yolo/utils/callbacks/tensorboard.py # remove tensorboard usage
+nn/autobackend.py # edit stride
+yolo/utils/metrics.py # edit plot, process and ap_per_class function
+yolo/engine/predicor_multi.py # edit BasePredictor
+
+Export
+yolo/utils/checks.py # edit stride
+yolo/engine/exporter.py # edit stride
+yolo/data/augment.py # update coordinates for openvino support 
+
+Dataset
+data/build.py # edit build_dataloader
+data/dataset.py # add get_multi_labels and edit collate_fn
+data/utils.py # add multi_img2label_paths
+data/base.py # add get_multi_labels and edit few functions
+data/augment.py # modified from github because too many functions
