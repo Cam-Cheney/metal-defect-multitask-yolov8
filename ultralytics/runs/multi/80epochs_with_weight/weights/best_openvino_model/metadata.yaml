@@ -1,0 +1,17 @@
+description: Ultralytics YOLOv8-multi model trained on multi.yaml
+author: Ultralytics
+license: AGPL-3.0 https://ultralytics.com/license
+version: 8.0.105
+stride: 32
+task: multi
+batch: 1
+imgsz:
+- 640
+- 640
+names:
+  0: black
+  1: blue
+  2: white
+  3: red
+  4: silver
+  5: licensePlate
