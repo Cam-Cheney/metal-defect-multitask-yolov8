@@ -4,6 +4,14 @@ This repository is developed for multi-task learning using YOLOv8n backbone with
 
 
 ## Download the data
+now
+```
+wget --load-cookies /tmp/cookies.txt "https://docs.google.com/uc?export=download&confirm=$(wget --quiet --save-cookies /tmp/cookies.txt --keep-session-cookies --no-check-certificate 'https://docs.google.com/uc?export=download&id=1sHyEVPbnxAo73WtAO9uheF3UvjQtmE6c' -O- | sed -rn 's/.*confirm=([0-9A-Za-z_]+).*/\1\n/p')&id=1sHyEVPbnxAo73WtAO9uheF3UvjQtmE6c" -O datasets.zip && rm -rf /tmp/cookies.txt
+
+unzip datasets.zip
+```
+
+outdated
 ```
 mkdir carData
 cd carData
