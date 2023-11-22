@@ -2,14 +2,6 @@
 
 This repository is developed for multi-task learning using YOLOv8n backbone with two detection heads. The codebase has been developed with ultralytics==8.0.105 and torch==1.13.1+cu117.
 
-
-## Download the data
-```
-wget --load-cookies /tmp/cookies.txt "https://docs.google.com/uc?export=download&confirm=$(wget --quiet --save-cookies /tmp/cookies.txt --keep-session-cookies --no-check-certificate 'https://docs.google.com/uc?export=download&id=1sHyEVPbnxAo73WtAO9uheF3UvjQtmE6c' -O- | sed -rn 's/.*confirm=([0-9A-Za-z_]+).*/\1\n/p')&id=1sHyEVPbnxAo73WtAO9uheF3UvjQtmE6c" -O datasets.zip && rm -rf /tmp/cookies.txt
-
-unzip datasets.zip -d datasets
-```
-
 ## Download the Repo
 
 - Create a conda environment for yolov8-mtl and activate it
@@ -32,6 +24,17 @@ git clone https://github.com/yinloonkhor/YOLOv8-multi-detection-head.git
 ```
 cd YOLOv8-multi-detection-head
 ```
+
+## Download the data
+```
+cd ultralytics
+
+wget --load-cookies /tmp/cookies.txt "https://docs.google.com/uc?export=download&confirm=$(wget --quiet --save-cookies /tmp/cookies.txt --keep-session-cookies --no-check-certificate 'https://docs.google.com/uc?export=download&id=1sHyEVPbnxAo73WtAO9uheF3UvjQtmE6c' -O- | sed -rn 's/.*confirm=([0-9A-Za-z_]+).*/\1\n/p')&id=1sHyEVPbnxAo73WtAO9uheF3UvjQtmE6c" -O datasets.zip && rm -rf /tmp/cookies.txt
+
+unzip datasets.zip -d datasets
+```
+
+## TBC
 
 - Install dependencies
 ```
