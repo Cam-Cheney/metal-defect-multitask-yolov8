@@ -310,16 +310,8 @@ def plot_images(images,
                 paths=None,
                 fname='images.jpg',
                 names=None,
-                on_plot=None,
-                count=None): # edited
+                on_plot=None):
     
-    if count == 1: # edited
-        # restart the class mapping at 5 if cls is full of 0
-        if isinstance(cls, np.ndarray):
-            cls = np.full(cls.shape, 5, dtype=np.float32)
-        else:
-            cls = torch.full((cls.shape), 5, dtype=torch.float32)
-
     # Plot image grid with labels
     if isinstance(images, torch.Tensor):
         images = images.cpu().float().numpy()
@@ -442,7 +434,6 @@ def plot_images(images,
 
 
 @plt_settings()
-# edited
 def plot_results(file='path/to/results.csv', dir='', segment=False, pose=False, classify=False, on_plot=None, labels_list=None):
     """Plot training results.csv. Usage: from utils.plots import *; plot_results('path/to/results.csv')."""
     import pandas as pd

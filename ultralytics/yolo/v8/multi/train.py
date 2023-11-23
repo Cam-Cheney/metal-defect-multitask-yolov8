@@ -149,8 +149,7 @@ class MultiTrainer(BaseTrainer):
                     paths=batch['im_file'],
                     fname=self.save_dir / f'train_batch{ni}_head{count+1}.jpg',
                     names=self.data['names'],
-                    on_plot=self.on_plot,
-                    count=count)
+                    on_plot=self.on_plot)
 
     def plot_metrics(self): # edited
         """Plots metrics from a CSV file."""

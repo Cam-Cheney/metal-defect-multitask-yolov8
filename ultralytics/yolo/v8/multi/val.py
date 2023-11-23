@@ -250,8 +250,7 @@ class MultiValidator(BaseValidator):
                     paths=batch['im_file'],
                     fname=self.save_dir / f'val_batch{ni}_labels_head{count+1}.jpg',
                     names=self.names,
-                    on_plot=self.on_plot,
-                    count=count)
+                    on_plot=self.on_plot)
 
     def plot_predictions(self, batch, preds, ni, count): # edited
         """Plots predicted bounding boxes on input images and saves the result."""
@@ -260,8 +259,7 @@ class MultiValidator(BaseValidator):
                     paths=batch['im_file'],
                     fname=self.save_dir / f'val_batch{ni}_pred_head{count+1}.jpg',
                     names=self.names,
-                    on_plot=self.on_plot, # pred
-                    count=count)
+                    on_plot=self.on_plot) # pred
 
     def save_one_txt(self, predn, save_conf, shape, file):
         """Save YOLO detections to a txt file in normalized coordinates in a specific format."""

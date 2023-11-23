@@ -338,7 +338,7 @@ class BaseTrainer:
                         self.subloss = [None for _ in range(len(self.data['labels_list']))]
                         preds = self.model(batch[0]['img'])
                         for count in range(len(batch)):
-                            # restart the class mapping at 0 on another head # edited
+                            # restart the class mapping at 0 on other head # edited
                             if count != 0:
                                 batch[count]['cls'] = torch.subtract(batch[count]['cls'], sum(self.data['nc_list'][:count]))
                             self.mul_loss[count], self.mul_loss_items[count] = self.criterion(preds[count], batch[count], count)
@@ -371,8 +371,11 @@ class BaseTrainer:
                     loss_values = list(itertools.chain(*[l.tolist() for l in losses]))
                     loss_len = len(loss_values)
                     batch_cls = 0
-                    for count in batch:
+                    for idx, count in enumerate(batch): # edited
                         batch_cls += count['cls'].shape[0]
+                        # reset the class mapping to original on other head
+                        if idx != 0:
+                            batch[idx]['cls'] = torch.add(batch[idx]['cls'], sum(self.data['nc_list'][:idx]))
                     if RANK in (-1, 0):
                         pbar.set_description(
                             ('%11s' * 2 + '%11.4g' * (2 + loss_len)) %

@@ -196,6 +196,11 @@ class BaseValidator:
             else:
                 self.update_metrics(preds, batch)
 
+            # reset the class mapping to original on other head # edited
+            for count in range(len(batch)):
+                if count != 0:
+                    batch[count]['cls'] = torch.add(batch[count]['cls'], sum(self.data['nc_list'][:count]))
+                    
             if self.args.plots and batch_i < 3:
                 if self.args.task == 'multi': # edited
                     for i in range(len(self.data['labels_list'])):
