@@ -455,7 +455,8 @@ def ap_per_class(tp,
                  names=(),
                  eps=1e-16,
                  prefix='',
-                 count=None): # edited
+                 count=None,
+                 tnc=None): # edited
     """
     Computes the average precision per class for object detection evaluation.
 
@@ -521,12 +522,11 @@ def ap_per_class(tp,
 
     # Compute F1 (harmonic mean of precision and recall)
     f1 = 2 * p * r / (p + r + eps)
+    unique_classes += tnc # Reset the unique classes mapping # edited
     names = [v for k, v in names.items() if k in unique_classes]  # list: only classes that have data
     names = dict(enumerate(names))  # to dict
     if count is not None: # edited
         head = f'_head{count+1}'
-        if count == 1:
-            names = {0: 'licensePlate'}
     else:
         head = '' 
     if plot:
@@ -539,6 +539,7 @@ def ap_per_class(tp,
     p, r, f1 = p[:, i], r[:, i], f1[:, i]
     tp = (r * nt).round()  # true positives
     fp = (tp / (p + eps) - tp).round()  # false positives
+    unique_classes -= tnc # Restart the unique classes mapping # edited
     return tp, fp, p, r, f1, ap, unique_classes.astype(int)
 
 
@@ -715,10 +716,10 @@ class DetMetrics(SimpleClass):
         self.box = Metric()
         self.speed = {'preprocess': 0.0, 'inference': 0.0, 'loss': 0.0, 'postprocess': 0.0}
 
-    def process(self, tp, conf, pred_cls, target_cls, count=None): # edited
+    def process(self, tp, conf, pred_cls, target_cls, count=None, tnc=None): # edited
         """Process predicted results for object detection and update metrics."""
         results = ap_per_class(tp, conf, pred_cls, target_cls, plot=self.plot, save_dir=self.save_dir,
-                               names=self.names, count=count)[2:]
+                               names=self.names, count=count, tnc=tnc)[2:]
         self.box.nc = len(self.names)
         self.box.update(results)
 

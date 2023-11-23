@@ -134,7 +134,7 @@ class MultiValidator(BaseValidator):
         for i, labels_name in enumerate(self.data['labels_list']):
             stats = [torch.cat(x, 0).cpu().numpy() for x in zip(*self.stats[labels_name])]  # to numpy
             if len(stats) and stats[0].any():
-                self.metrics[i].process(*stats, i)
+                self.metrics[i].process(*stats, i, sum(self.data['nc_list'][:i]))
             self.nt_per_class[labels_name] = np.bincount(stats[-1].astype(int), minlength=self.data['nc_list'][i])  # number of targets per class
             results_dict.append(self.metrics[i].results_dict)
 
