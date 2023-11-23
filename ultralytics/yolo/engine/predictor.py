@@ -152,22 +152,49 @@ class BasePredictor:
         self.data_path = p
         self.txt_path = str(self.save_dir / 'labels' / p.stem) + ('' if self.dataset.mode == 'image' else f'_{frame}')
         log_string += '%gx%g ' % im.shape[2:]  # print string
-        result = results[idx]
-        log_string += result.verbose()
 
-        if self.args.save or self.args.show:  # Add bbox to image
-            plot_args = dict(line_width=self.args.line_width,
-                             boxes=self.args.boxes,
-                             conf=self.args.show_conf,
-                             labels=self.args.show_labels)
-            if not self.args.retina_masks:
-                plot_args['im_gpu'] = im[idx]
-            self.plotted_img = result.plot(**plot_args)
-        # Write
-        if self.args.save_txt:
-            result.save_txt(f'{self.txt_path}.txt', save_conf=self.args.save_conf)
-        if self.args.save_crop:
-            result.save_crop(save_dir=self.save_dir / 'crops', file_name=self.data_path.stem)
+        if self.args.task == 'multi':
+            plotted_img = []
+            for i, item in enumerate(results):
+                head = f'_head{i+1}'
+
+                result = item[idx]
+                if i == 1:
+                    result.names = {0: 'licensePlate'}
+                log_string += result.verbose()
+
+                if self.args.save or self.args.show:  # Add bbox to image
+                    plot_args = dict(line_width=self.args.line_width,
+                                    boxes=self.args.boxes,
+                                    conf=self.args.show_conf,
+                                    labels=self.args.show_labels)
+                    if not self.args.retina_masks:
+                        plot_args['im_gpu'] = im[idx]
+                    plotted_img.append(result.plot(**plot_args))
+                # Write
+                if self.args.save_txt:
+                    result.save_txt(f'{self.txt_path}{head}.txt', save_conf=self.args.save_conf)
+                if self.args.save_crop:
+                    result.save_crop(save_dir=self.save_dir / f'crops{head}', file_name=self.data_path.stem)
+                
+                self.plotted_img = plotted_img
+        else:
+            result = results[idx]
+            log_string += result.verbose()
+
+            if self.args.save or self.args.show:  # Add bbox to image
+                plot_args = dict(line_width=self.args.line_width,
+                                boxes=self.args.boxes,
+                                conf=self.args.show_conf,
+                                labels=self.args.show_labels)
+                if not self.args.retina_masks:
+                    plot_args['im_gpu'] = im[idx]
+                self.plotted_img = result.plot(**plot_args)
+            # Write
+            if self.args.save_txt:
+                result.save_txt(f'{self.txt_path}.txt', save_conf=self.args.save_conf)
+            if self.args.save_crop:
+                result.save_crop(save_dir=self.save_dir / 'crops', file_name=self.data_path.stem)
 
         return log_string
 
@@ -241,16 +268,29 @@ class BasePredictor:
 
             # Postprocess
             with profilers[2]:
-                self.results = self.postprocess(preds, im, im0s)
+                if self.args.task == 'multi': # edited
+                    self.results = []
+                    for i, pred in enumerate(preds):
+                        pred = self.postprocess(pred, im, im0s)
+                        self.results.append(pred)
+                else:
+                    self.results = self.postprocess(preds, im, im0s)
             self.run_callbacks('on_predict_postprocess_end')
 
             # Visualize, save, write results
             n = len(im0s)
             for i in range(n):
-                self.results[i].speed = {
-                    'preprocess': profilers[0].dt * 1E3 / n,
-                    'inference': profilers[1].dt * 1E3 / n,
-                    'postprocess': profilers[2].dt * 1E3 / n}
+                if self.args.task == 'multi': # edited
+                    for j in range(len(self.results)):
+                        self.results[j][i].speed = {
+                            'preprocess': profilers[0].dt * 1E3 / n,
+                            'inference': profilers[1].dt * 1E3 / n,
+                            'postprocess': profilers[2].dt * 1E3 / n}
+                else:
+                    self.results[i].speed = {
+                        'preprocess': profilers[0].dt * 1E3 / n,
+                        'inference': profilers[1].dt * 1E3 / n,
+                        'postprocess': profilers[2].dt * 1E3 / n}
                 if self.source_type.tensor:  # skip write, show and plot operations if input is raw tensor
                     continue
                 p, im0 = path[i], im0s[i].copy()
@@ -317,7 +357,12 @@ class BasePredictor:
         im0 = self.plotted_img
         # Save imgs
         if self.dataset.mode == 'image':
-            cv2.imwrite(save_path, im0)
+            if self.args.task == 'multi': # edited
+                for i, img in enumerate(im0): 
+                    path = save_path + f'_head{i+1}'
+                    cv2.imwrite(path, img)
+            else:
+                cv2.imwrite(save_path, im0)
         else:  # 'video' or 'stream'
             if self.vid_path[idx] != save_path:  # new video
                 self.vid_path[idx] = save_path

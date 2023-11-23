@@ -21,7 +21,7 @@ yolo/engine/validator.py # edit BaseValidator
 yolo/utils/callbacks/tensorboard.py # remove tensorboard usage
 nn/autobackend.py # edit stride
 yolo/utils/metrics.py # edit plot, process and ap_per_class function
-yolo/engine/predicor_multi.py # edit BasePredictor
+yolo/engine/predicor.py # edit BasePredictor
 
 Export
 yolo/utils/checks.py # edit stride
