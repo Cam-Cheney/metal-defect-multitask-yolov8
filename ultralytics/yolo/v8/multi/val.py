@@ -164,13 +164,13 @@ class MultiValidator(BaseValidator):
                                                 names=(tuple(self.names.values())[-1],),
                                                 normalize=normalize,
                                                 on_plot=self.on_plot,
-                                                title=f'head{count+1}')
+                                                title=f'Head{count+1}')
                     else:
                         self.confusion_matrix[label_name].plot(save_dir=self.save_dir,
                                                 names=tuple(self.names.values())[:-1],
                                                 normalize=normalize,
                                                 on_plot=self.on_plot,
-                                                title=f'head{count+1}')
+                                                title=f'Head{count+1}')
 
     def _process_batch(self, detections, labels):
         """
