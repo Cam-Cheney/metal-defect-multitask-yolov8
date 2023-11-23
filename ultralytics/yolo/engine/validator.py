@@ -173,6 +173,9 @@ class BaseValidator:
                 if self.training:
                     if self.args.task == 'multi': # edited
                         for i, preds in enumerate(preds_list):
+                            # restart the class mapping at 0 on another head # edited
+                            if i != 0:
+                                batch[i]['cls'] = torch.subtract(batch[i]['cls'], sum(self.data['nc_list'][:i]))
                             self.loss[i] += trainer.criterion(preds, batch[i], i)[1]
                     else:
                         self.loss += trainer.criterion(preds, batch)[1]

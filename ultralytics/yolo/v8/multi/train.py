@@ -228,10 +228,6 @@ class Loss:
         imgsz = torch.tensor(feats[0].shape[2:], device=self.device, dtype=dtype) * self.stride[0]  # image size (h,w)
         anchor_points, stride_tensor = make_anchors(feats, self.stride, 0.5)
 
-        # restart the class mapping at 0 on another head
-        if torch.max(batch['cls']) != torch.tensor(self.nc-1): # edited
-            batch['cls'] = torch.sub(batch['cls'], torch.min(batch['cls']))
-
         # targets
         targets = torch.cat((batch['batch_idx'].view(-1, 1), batch['cls'].view(-1, 1), batch['bboxes']), 1)
         targets = self.preprocess(targets.to(self.device), batch_size, scale_tensor=imgsz[[1, 0, 1, 0]])

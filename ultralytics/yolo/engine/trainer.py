@@ -338,6 +338,9 @@ class BaseTrainer:
                         self.subloss = [None for _ in range(len(self.data['labels_list']))]
                         preds = self.model(batch[0]['img'])
                         for count in range(len(batch)):
+                            # restart the class mapping at 0 on another head # edited
+                            if count != 0:
+                                batch[count]['cls'] = torch.subtract(batch[count]['cls'], sum(self.data['nc_list'][:count]))
                             self.mul_loss[count], self.mul_loss_items[count] = self.criterion(preds[count], batch[count], count)
                             if RANK != -1:
                                 self.mul_loss[count] *= world_size
