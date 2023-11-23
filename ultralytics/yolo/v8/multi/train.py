@@ -228,14 +228,9 @@ class Loss:
         imgsz = torch.tensor(feats[0].shape[2:], device=self.device, dtype=dtype) * self.stride[0]  # image size (h,w)
         anchor_points, stride_tensor = make_anchors(feats, self.stride, 0.5)
 
-        # edited
-        # restart the class mapping at 0 if batch['cls'] is full of 5
-        if torch.max(batch['cls']) == torch.tensor(5.0):
-            batch['cls'] = torch.full((batch['cls'].shape[0], batch['cls'].shape[1]), 0, dtype=torch.float32)
-
-        # set the batch['cls'] on the same device as others
-        if not (batch['batch_idx'].is_cuda == batch['cls'].is_cuda == batch['bboxes'].is_cuda):
-            batch['cls'] = batch['cls'].to("cuda:0" if (batch['batch_idx'].is_cuda and batch['bboxes'].is_cuda)  else "cpu")
+        # restart the class mapping at 0 on another head
+        if torch.max(batch['cls']) != torch.tensor(self.nc-1): # edited
+            batch['cls'] = torch.sub(batch['cls'], torch.min(batch['cls']))
 
         # targets
         targets = torch.cat((batch['batch_idx'].view(-1, 1), batch['cls'].view(-1, 1), batch['bboxes']), 1)
