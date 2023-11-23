@@ -440,10 +440,7 @@ class BaseTrainer:
                         f'{(time.time() - self.train_time_start) / 3600:.3f} hours.')
             self.final_eval()
             if self.args.plots:
-                if self.args.task == 'multi': # edited
-                    self.plot_metrics(self.data['labels_list']) 
-                else:
-                    self.plot_metrics()
+                self.plot_metrics()
             self.run_callbacks('on_train_end')
         torch.cuda.empty_cache()
         self.run_callbacks('teardown')

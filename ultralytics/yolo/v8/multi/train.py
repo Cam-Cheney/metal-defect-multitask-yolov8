@@ -152,9 +152,9 @@ class MultiTrainer(BaseTrainer):
                     on_plot=self.on_plot,
                     count=count)
 
-    def plot_metrics(self, labels_list): # edited
+    def plot_metrics(self): # edited
         """Plots metrics from a CSV file."""
-        plot_results(file=self.csv, on_plot=self.on_plot, labels_list=labels_list)  # save results.png
+        plot_results(file=self.csv, on_plot=self.on_plot, labels_list=self.data['labels_list'])  # save results.png
 
     def plot_training_labels(self): # edited
         """Create a labeled training plot of the YOLO model."""
