@@ -79,15 +79,6 @@ class MultiValidator(BaseValidator):
 
     def update_metrics(self, preds, batch, task_name): # edited
         """Metrics."""
-        # edited
-        # restart the class mapping at 0 if batch['cls'] is full of 5
-        if torch.max(batch['cls']) == torch.tensor(5.0):
-            batch['cls'] = torch.full((batch['cls'].shape[0], batch['cls'].shape[1]), 0, dtype=torch.float32)
-
-        # set the batch['cls'] on the same device as others
-        if not (batch['batch_idx'].is_cuda == batch['cls'].is_cuda == batch['bboxes'].is_cuda):
-            batch['cls'] = batch['cls'].to("cuda:0" if (batch['batch_idx'].is_cuda and batch['bboxes'].is_cuda) else "cpu")
-
         for si, pred in enumerate(preds):
             idx = batch['batch_idx'] == si
             cls = batch['cls'][idx]
@@ -96,7 +87,7 @@ class MultiValidator(BaseValidator):
             shape = batch['ori_shape'][si]
             correct_bboxes = torch.zeros(npr, self.niou, dtype=torch.bool, device=self.device)  # init
             self.seen[task_name] += 1
-            if npr == 0:
+            if npr == 0:    
                 if nl:
                     self.stats[task_name].append((correct_bboxes, *torch.zeros((2, 0), device=self.device), cls.squeeze(-1)))
                     if self.args.plots:

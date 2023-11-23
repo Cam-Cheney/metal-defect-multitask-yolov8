@@ -168,14 +168,16 @@ class BaseValidator:
                 else:
                     preds = model(batch['img'])
 
+            # restart the class mapping at 0 on another head # edited
+            for count in range(len(self.data['labels_list'])):
+                if count != 0:
+                    batch[count]['cls'] = torch.subtract(batch[count]['cls'], sum(self.data['nc_list'][:count]))
+
             # Loss
             with dt[2]:
                 if self.training:
                     if self.args.task == 'multi': # edited
                         for i, preds in enumerate(preds_list):
-                            # restart the class mapping at 0 on another head # edited
-                            if i != 0:
-                                batch[i]['cls'] = torch.subtract(batch[i]['cls'], sum(self.data['nc_list'][:i]))
                             self.loss[i] += trainer.criterion(preds, batch[i], i)[1]
                     else:
                         self.loss += trainer.criterion(preds, batch)[1]
