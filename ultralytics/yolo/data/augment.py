@@ -95,15 +95,12 @@ class BaseMixTransform:
         # Get images information will be used for Mosaic or MixUp
         mix_labels = [self.dataset.get_label_info(i) for i in indexes]
 
-        ########Jiayuan
         if hasattr(self.dataset, 'global_count'):
             tem_list = [file[self.dataset.global_count] for file in mix_labels]
             mix_labels = tem_list
-        ########
-
         elif self.dataset.together:
             mix_labels_list = []
-            for count in range(len(indexes)-1): # edited
+            for count in range(len(self.dataset.data['labels_list'])): # edited
                 tem_list = [file[count] for file in mix_labels]
                 mix_labels_list.append(tem_list)
 
@@ -119,34 +116,6 @@ class BaseMixTransform:
         for label in labels:
             label.pop('mix_labels', None)
         return labels
-
-
-
-
-
-
-
-
-
-
-
-
-
-        # ########Jiayuan
-        # if hasattr(self.dataset, 'global_count'):
-        #     tem_list = [file[self.dataset.global_count] for file in mix_labels]
-        #     mix_labels = tem_list
-        # ########
-        #
-        # if self.pre_transform is not None:
-        #     for i, data in enumerate(mix_labels):
-        #         mix_labels[i] = self.pre_transform(data)
-        # labels['mix_labels'] = mix_labels
-        #
-        # # Mosaic or MixUp
-        # labels = self._mix_transform(labels)
-        # labels.pop('mix_labels', None)
-        # return labels
 
     def _mix_transform(self, labels):
         """Applies MixUp or Mosaic augmentation to the label dictionary."""
@@ -517,16 +486,6 @@ class RandomPerspective:
         w1, h1 = box1[2] - box1[0], box1[3] - box1[1]
         w2, h2 = box2[2] - box2[0], box2[3] - box2[1]
         ar = np.maximum(w2 / (h2 + eps), h2 / (w2 + eps))  # aspect ratio
-        # try:
-        #     (w2 > wh_thr) & (h2 > wh_thr) & (w2 * h2 / (w1 * h1 + eps) > area_thr) & (ar < ar_thr)
-        # except:
-        #     print('=====================')
-        #     print(w1)
-        #     print(h1)
-        #     print('---------------------')
-        #     print(w2)
-        #     print(h2)
-        #     print('*********************')
         return (w2 > wh_thr) & (h2 > wh_thr) & (w2 * h2 / (w1 * h1 + eps) > area_thr) & (ar < ar_thr)  # candidates
 
 
