@@ -148,7 +148,7 @@ class MultiTrainer(BaseTrainer):
                     bboxes=batch['bboxes'],
                     paths=batch['im_file'],
                     fname=self.save_dir / f'train_batch{ni}_head{count+1}.jpg',
-                    names={0: 'black', 1: 'blue', 2: 'white', 3: 'red', 4: 'silver', 5: 'licensePlate'},
+                    names=self.data['names'],
                     on_plot=self.on_plot,
                     count=count)
 
@@ -161,11 +161,6 @@ class MultiTrainer(BaseTrainer):
         for i in range(len(self.train_loader.dataset.labels)):
             boxes = np.concatenate([lb['bboxes'] for lb in self.train_loader.dataset.labels[i]], 0)
             cls = np.concatenate([lb['cls'] for lb in self.train_loader.dataset.labels[i]], 0)
-            if i == 0:
-                names = {0: 'black', 1: 'blue', 2: 'white', 3: 'red', 4: 'silver'}
-            else:
-                names = {0: 'licensePlate'}
-
             plot_labels(boxes, cls.squeeze(), names=self.data['names'], save_dir=self.save_dir, on_plot=self.on_plot, count=i)
 
 
