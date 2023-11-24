@@ -152,25 +152,15 @@ class MultiValidator(BaseValidator):
             # Print results per class # edited
             if self.args.verbose and not self.training and self.nc > 1 and len(self.stats[label_name]):
                 for i, c in enumerate(self.metrics[count].ap_class_index):
-                    if label_name == 'detection-license-plate':
-                        LOGGER.info(pf % (self.names[5], self.seen[label_name], self.nt_per_class[label_name][c], *self.metrics[count].class_result(i)))
-                    else:
-                        LOGGER.info(pf % (self.names[c], self.seen[label_name], self.nt_per_class[label_name][c], *self.metrics[count].class_result(i)))
+                    LOGGER.info(pf % (self.names[count][c], self.seen[label_name], self.nt_per_class[label_name][c], *self.metrics[count].class_result(i)))
 
             if self.args.plots:
                 for normalize in True, False:
-                    if label_name == 'detection-license-plate':
-                        self.confusion_matrix[label_name].plot(save_dir=self.save_dir,
-                                                names=(tuple(self.names.values())[-1],),
-                                                normalize=normalize,
-                                                on_plot=self.on_plot,
-                                                title=f'Head{count+1}')
-                    else:
-                        self.confusion_matrix[label_name].plot(save_dir=self.save_dir,
-                                                names=tuple(self.names.values())[:-1],
-                                                normalize=normalize,
-                                                on_plot=self.on_plot,
-                                                title=f'Head{count+1}')
+                    self.confusion_matrix[label_name].plot(save_dir=self.save_dir, # edited
+                                            names=self.names[count].values(),
+                                            normalize=normalize,
+                                            on_plot=self.on_plot,
+                                            title=f'Head{count+1}')
 
     def _process_batch(self, detections, labels):
         """
@@ -240,7 +230,7 @@ class MultiValidator(BaseValidator):
                     batch['bboxes'],
                     paths=batch['im_file'],
                     fname=self.save_dir / f'val_batch{ni}_labels_head{count+1}.jpg',
-                    names=self.names,
+                    names=self.names[count],
                     on_plot=self.on_plot)
 
     def plot_predictions(self, batch, preds, ni, count): # edited
@@ -249,7 +239,7 @@ class MultiValidator(BaseValidator):
                     *output_to_target(preds, max_det=15),
                     paths=batch['im_file'],
                     fname=self.save_dir / f'val_batch{ni}_pred_head{count+1}.jpg',
-                    names=self.names,
+                    names=self.names[count],
                     on_plot=self.on_plot) # pred
 
     def save_one_txt(self, predn, save_conf, shape, file):
