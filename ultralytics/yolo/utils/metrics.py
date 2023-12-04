@@ -522,7 +522,10 @@ def ap_per_class(tp,
 
     # Compute F1 (harmonic mean of precision and recall)
     f1 = 2 * p * r / (p + r + eps)
-    unique_classes += tnc # Reset the unique classes mapping # edited
+    try: # edited
+        unique_classes += tnc # Reset the unique classes mapping
+    except:
+        pass
     names = [v for k, v in names.items() if k in unique_classes]  # list: only classes that have data
     names = dict(enumerate(names))  # to dict
     if count is not None: # edited
@@ -539,7 +542,10 @@ def ap_per_class(tp,
     p, r, f1 = p[:, i], r[:, i], f1[:, i]
     tp = (r * nt).round()  # true positives
     fp = (tp / (p + eps) - tp).round()  # false positives
-    unique_classes -= tnc # Restart the unique classes mapping # edited
+    try: # edited
+        unique_classes -= tnc # Restart the unique classes mapping # edited
+    except:
+        pass
     return tp, fp, p, r, f1, ap, unique_classes.astype(int)
 
 

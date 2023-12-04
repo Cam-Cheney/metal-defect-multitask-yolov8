@@ -169,9 +169,10 @@ class BaseValidator:
                     preds = model(batch['img'])
 
             # restart the class mapping at 0 on another head # edited
-            for count in range(len(self.data['labels_list'])):
-                if count != 0:
-                    batch[count]['cls'] = torch.subtract(batch[count]['cls'], sum(self.data['nc_list'][:count]))
+            if self.args.task == 'multi':
+                for count in range(len(self.data['labels_list'])):
+                    if count != 0:
+                        batch[count]['cls'] = torch.subtract(batch[count]['cls'], sum(self.data['nc_list'][:count]))
 
             # Loss
             with dt[2]:
@@ -199,21 +200,22 @@ class BaseValidator:
                 self.update_metrics(preds, batch)
 
             # change the names into list of dict for plotting # edited
-            if isinstance(self.names, dict):
-                sub_dicts = [{} for _ in self.data['nc_list']]
-                current_index = 0
+            if self.args.task == 'multi':
+                if isinstance(self.names, dict):
+                    sub_dicts = [{} for _ in self.data['nc_list']]
+                    current_index = 0
 
-                for idx, split_point in enumerate(self.data['nc_list']):
-                    sub_dict = {}
-                    for key, value in self.names.items():
-                        if key >= current_index and key < split_point+current_index:
-                            if idx > 0:
-                                key -= current_index
-                            sub_dict[key] = value
+                    for idx, split_point in enumerate(self.data['nc_list']):
+                        sub_dict = {}
+                        for key, value in self.names.items():
+                            if key >= current_index and key < split_point+current_index:
+                                if idx > 0:
+                                    key -= current_index
+                                sub_dict[key] = value
 
-                    sub_dicts[idx] = sub_dict
-                    current_index = split_point
-                self.names = sub_dicts
+                        sub_dicts[idx] = sub_dict
+                        current_index = split_point
+                    self.names = sub_dicts
 
             if self.args.plots and batch_i < 3:
                 if self.args.task == 'multi': # edited
