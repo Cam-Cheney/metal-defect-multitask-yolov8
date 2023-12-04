@@ -159,8 +159,9 @@ class BasePredictor:
                 head = f'_head{i+1}'
 
                 result = item[idx]
-                if i == 1:
-                    result.names = {0: 'licensePlate'}
+                if i == 1: # edited # TODO
+                    # result.names = {0: 'licensePlate'}
+                    result.names = {0: 'blue', 1: 'black', 2: 'red', 3: 'silver', 4: 'white'}
                 log_string += result.verbose()
 
                 if self.args.save or self.args.show:  # Add bbox to image
