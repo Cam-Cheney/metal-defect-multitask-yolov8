@@ -153,15 +153,14 @@ class BasePredictor:
         self.txt_path = str(self.save_dir / 'labels' / p.stem) + ('' if self.dataset.mode == 'image' else f'_{frame}')
         log_string += '%gx%g ' % im.shape[2:]  # print string
 
-        if self.args.task == 'multi':
+        if self.args.task == 'multi': # edited
+            names = results[0][idx].names[:]
             plotted_img = []
             for i, item in enumerate(results):
                 head = f'_head{i+1}'
 
                 result = item[idx]
-                if i == 1: # edited # TODO
-                    # result.names = {0: 'licensePlate'}
-                    result.names = {0: 'blue', 1: 'black', 2: 'red', 3: 'silver', 4: 'white'}
+                result.names = names[i]
                 log_string += result.verbose()
 
                 if self.args.save or self.args.show:  # Add bbox to image

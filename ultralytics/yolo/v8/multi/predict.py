@@ -7,6 +7,26 @@ from ultralytics.yolo.engine.results import Results
 from ultralytics.yolo.utils import DEFAULT_CFG, ROOT, ops
 
 
+# edited
+def split_dict(data, lengths):
+    split_dicts = []
+
+    current_index = 0
+    for length in lengths:
+        split_dict = {}
+        count = 0
+        for key, value in data.items():
+            if key == (current_index + length):
+                break
+            if key >= current_index:
+                split_dict[count] = value
+                count += 1
+        split_dicts.append(split_dict)
+        current_index += length
+
+    return split_dicts
+
+
 class MultiPredictor(BasePredictor): # edited
 
     def postprocess(self, preds, img, orig_imgs):
@@ -25,7 +45,19 @@ class MultiPredictor(BasePredictor): # edited
                 pred[:, :4] = ops.scale_boxes(img.shape[2:], pred[:, :4], orig_img.shape)
             path = self.batch[0]
             img_path = path[i] if isinstance(path, list) else path
-            results.append(Results(orig_img=orig_img, path=img_path, names=self.model.names, boxes=pred))
+            
+            # edited
+            with open(self.args.data, 'r') as f:
+                data = f.readlines()
+                for item in data:
+                    if item.startswith('nc_list'):
+                        item = item.lstrip('nc_list: [').rstrip(']\n').split(',')
+                        nc_list = [int(nc) for nc in item]
+                        break
+            
+            split_dicts = split_dict(self.model.names, nc_list)
+
+            results.append(Results(orig_img=orig_img, path=img_path, names=split_dicts, boxes=pred))
         return results
 
 
