@@ -359,7 +359,8 @@ class BasePredictor:
         if self.dataset.mode == 'image':
             if self.args.task == 'multi': # edited
                 for i, img in enumerate(im0): 
-                    path = save_path + f'_head{i+1}'
+                    split_path = save_path.split('.')
+                    path = '.'.join(split_path[:-1]) + f'_head{i+1}.' + split_path[-1]
                     cv2.imwrite(path, img)
             else:
                 cv2.imwrite(save_path, im0)
