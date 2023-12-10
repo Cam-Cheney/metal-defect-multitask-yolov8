@@ -1,7 +1,7 @@
 task: multi
 mode: train
-model: models/v8/yolov8-multi2.yaml
-data: datasets/multi2.yaml
+model: models/v8/yolov8-multi3.yaml
+data: datasets/multi3.yaml
 epochs: 80
 patience: 50
 batch: 12
