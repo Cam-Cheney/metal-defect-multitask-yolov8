@@ -28,8 +28,8 @@ labels_list:
   - detection-ocr
   - detection-car-colour
 
-tnc: 39  # number of classes
-nc_list: [34, 5]
+tnc: 40  # number of classes
+nc_list: [34, 6]
 map: [None, None]
 
 # Classes for all tasks
@@ -69,7 +69,8 @@ names:
   32: Y
   33: licensePlate
   34: blue
-  35: black
-  36: red
-  37: silver
-  38: white
+  35: grey
+  36: black
+  37: red
+  38: silver
+  39: white
