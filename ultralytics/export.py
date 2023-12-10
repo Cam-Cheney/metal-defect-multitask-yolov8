@@ -3,5 +3,5 @@ sys.path.insert(0, os.path.dirname(os.getcwd()))
 
 from ultralytics import YOLO
 
-model = YOLO('/home/tham/Desktop/Combine/runs/multi/80epochs_with_weight/weights/best.pt')  # Validate the model
+model = YOLO('runs/multi/80epochs_ocr/weights/best.pt')
 model.export(format="openvino", dynamic=True, half=False)
