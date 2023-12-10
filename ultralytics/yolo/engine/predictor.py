@@ -227,7 +227,10 @@ class BasePredictor:
                                                   len(self.dataset) > 1000 or  # images
                                                   any(getattr(self.dataset, 'video_flag', [False]))):  # videos
             LOGGER.warning(STREAM_WARNING)
-        self.vid_path, self.vid_writer = [None] * self.dataset.bs, [None] * self.dataset.bs
+        if self.args.task == 'multi': # edited # TODO: Hardcoded
+            self.vid_path, self.vid_writer = [[None] * self.dataset.bs, [None] * self.dataset.bs], [[None] * self.dataset.bs, [None] * self.dataset.bs] 
+        else:
+            self.vid_path, self.vid_writer = [None] * self.dataset.bs, [None] * self.dataset.bs
 
     @smart_inference_mode()
     def stream_inference(self, source=None, model=None):
@@ -303,7 +306,12 @@ class BasePredictor:
                     self.show(p)
 
                 if self.args.save and self.plotted_img is not None:
-                    self.save_preds(vid_cap, i, str(self.save_dir / p.name))
+                    if self.args.task == 'multi': # edited
+                        for idx in range(len(preds)):
+                            name = p.name.replace('.mp4', f'_head{idx}.mp4')
+                            self.save_preds(vid_cap, i, str(self.save_dir / name), idx)
+                    else:
+                        self.save_preds(vid_cap, i, str(self.save_dir / p.name))
             self.run_callbacks('on_predict_batch_end')
             yield from self.results
 
@@ -352,7 +360,7 @@ class BasePredictor:
         cv2.imshow(str(p), im0)
         cv2.waitKey(500 if self.batch[3].startswith('image') else 1)  # 1 millisecond
 
-    def save_preds(self, vid_cap, idx, save_path):
+    def save_preds(self, vid_cap, idx, save_path, head=None):
         """Save video predictions as mp4 at specified path."""
         im0 = self.plotted_img
         # Save imgs
@@ -365,19 +373,34 @@ class BasePredictor:
             else:
                 cv2.imwrite(save_path, im0)
         else:  # 'video' or 'stream'
-            if self.vid_path[idx] != save_path:  # new video
-                self.vid_path[idx] = save_path
-                if isinstance(self.vid_writer[idx], cv2.VideoWriter):
-                    self.vid_writer[idx].release()  # release previous video writer
-                if vid_cap:  # video
-                    fps = int(vid_cap.get(cv2.CAP_PROP_FPS))  # integer required, floats produce error in MP4 codec
-                    w = int(vid_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-                    h = int(vid_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-                else:  # stream
-                    fps, w, h = 30, im0.shape[1], im0.shape[0]
-                save_path = str(Path(save_path).with_suffix('.mp4'))  # force *.mp4 suffix on results videos
-                self.vid_writer[idx] = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (w, h))
-            self.vid_writer[idx].write(im0)
+            if self.args.task == 'multi':
+                if self.vid_path[head][idx] != save_path:  # new video
+                    self.vid_path[head][idx] = save_path
+                    if isinstance(self.vid_writer[head][idx], cv2.VideoWriter):
+                        self.vid_writer[head][idx].release()  # release previous video writer
+                    if vid_cap:  # video
+                        fps = int(vid_cap.get(cv2.CAP_PROP_FPS))  # integer required, floats produce error in MP4 codec
+                        w = int(vid_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+                        h = int(vid_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                    else:  # stream
+                        fps, w, h = 30, im0.shape[1], im0.shape[0]
+                    save_path = str(Path(save_path).with_suffix('.mp4'))  # force *.mp4 suffix on results videos
+                    self.vid_writer[head][idx] = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (w, h))
+                self.vid_writer[head][idx].write(im0[head])
+            else:
+                if self.vid_path[idx] != save_path:  # new video
+                    self.vid_path[idx] = save_path
+                    if isinstance(self.vid_writer[idx], cv2.VideoWriter):
+                        self.vid_writer[idx].release()  # release previous video writer
+                    if vid_cap:  # video
+                        fps = int(vid_cap.get(cv2.CAP_PROP_FPS))  # integer required, floats produce error in MP4 codec
+                        w = int(vid_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+                        h = int(vid_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                    else:  # stream
+                        fps, w, h = 30, im0.shape[1], im0.shape[0]
+                    save_path = str(Path(save_path).with_suffix('.mp4'))  # force *.mp4 suffix on results videos
+                    self.vid_writer[idx] = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (w, h))
+                self.vid_writer[idx].write(im0)
 
     def run_callbacks(self, event: str):
         """Runs all registered callbacks for a specific event."""
