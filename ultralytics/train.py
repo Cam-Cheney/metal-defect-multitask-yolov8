@@ -8,4 +8,4 @@ model = YOLO('models/v8/yolov8-multi.yaml', task='multi').load('yolov8n.pt')  # 
 # model = YOLO('runs/multi/60epochs_hard_960/weights/best.pt')
 
 # Train the model
-model.train(data='datasets/multi.yaml', batch=12, epochs=1, imgsz=960, val=True, task='multi')
+model.train(data='datasets/multi.yaml', batch=12, epochs=80, imgsz=960, val=True, task='multi')
