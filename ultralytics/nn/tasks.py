@@ -322,7 +322,7 @@ class MultiBaseModel(nn.Module): # edited
         model = weights['model'] if isinstance(weights, dict) else weights  # torchvision models are not dicts
         csd = model.float().state_dict()  # checkpoint state_dict as FP32
 
-        if len(list(csd.items())) < 548:
+        if len(list(csd.items())) < 741:
             import copy
             from collections import OrderedDict
 
@@ -332,11 +332,14 @@ class MultiBaseModel(nn.Module): # edited
             task_1_idx = [22]
 
             new_head_1_idx = [12, 15, 16, 18, 19, 21]
-            new_task_1_idx = [34]
+            new_task_1_idx = [46]
 
             new_head_2_idx = [24, 27, 28, 30, 31, 33]
-            new_task_2_idx = [35]
+            new_task_2_idx = [47]
             
+            new_head_3_idx = [36, 39, 40, 42, 43, 45]
+            new_task_3_idx = [48]
+
             cache = None
             for key, item in csd.items():
                # get layer index
@@ -348,6 +351,7 @@ class MultiBaseModel(nn.Module): # edited
                        _ = head_1_idx.pop(0)
                        _ = new_head_1_idx.pop(0)
                        _ = new_head_2_idx.pop(0)
+                       _ = new_head_3_idx.pop(0)
                    except:
                        pass
 
@@ -356,12 +360,17 @@ class MultiBaseModel(nn.Module): # edited
                    cache = head_1_idx[0]
                    i = new_head_1_idx[0]
                    j = new_head_2_idx[0]
+                   k = new_head_3_idx[0]
 
                    new_key = key.replace(str(i), str(j))
                    new_item = copy.deepcopy(item)
 
+                   new_key2 = key.replace(str(i), str(k))
+                   new_item2 = copy.deepcopy(item)
+
                    new_csd.append((key, item))		# head 1
                    new_csd.append((new_key, new_item))	# head 2
+                   new_csd.append((new_key2, new_item2))	# head 3
 
                # transfer task
                elif index in task_1_idx:
@@ -369,6 +378,7 @@ class MultiBaseModel(nn.Module): # edited
                    i = cache
                    j = new_task_1_idx[0]
                    k = new_task_2_idx[0]
+                   l = new_task_3_idx[0]
 
                    new_key = key.replace(str(i), str(j))
                    new_item = copy.deepcopy(item)
@@ -377,6 +387,10 @@ class MultiBaseModel(nn.Module): # edited
                    new_key = key.replace(str(i), str(k))
                    new_item = copy.deepcopy(item)
                    new_csd.append((new_key, new_item))	# task 2
+
+                   new_key2 = key.replace(str(i), str(l))
+                   new_item2 = copy.deepcopy(item)
+                   new_csd.append((new_key2, new_item2))	# task 3
 
                # just append ori one
                else:
