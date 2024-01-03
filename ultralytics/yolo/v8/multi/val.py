@@ -25,7 +25,7 @@ class MultiValidator(BaseValidator):
         self.is_coco = False
         self.class_map = None
 
-        self.metrics = [DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot), DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot)]
+        self.metrics = [DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot), DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot), DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot)]
         self.iouv = torch.linspace(0.5, 0.95, 10)  # iou vector for mAP@0.5:0.95
         self.niou = self.iouv.numel()
 
