@@ -36,20 +36,21 @@ def on_predict_start(predictor, persist=False):
     predictor.trackers = trackers
 
 
-def on_predict_postprocess_end(predictor):
+def on_predict_postprocess_end(predictor): # edited
     """Postprocess detected boxes and update with object tracking."""
     bs = predictor.dataset.bs
     im0s = predictor.batch[1]
+    head = 1 # edited
     for i in range(bs):
-        det = predictor.results[i].boxes.cpu().numpy()
+        det = predictor.results[head][i].boxes.cpu().numpy()
         if len(det) == 0:
             continue
         tracks = predictor.trackers[i].update(det, im0s[i])
         if len(tracks) == 0:
             continue
         idx = tracks[:, -1].astype(int)
-        predictor.results[i] = predictor.results[i][idx]
-        predictor.results[i].update(boxes=torch.as_tensor(tracks[:, :-1]))
+        predictor.results[head][i] = predictor.results[head][i][idx]
+        predictor.results[head][i].update(boxes=torch.as_tensor(tracks[:, :-1]))
 
 
 def register_tracker(model, persist):
