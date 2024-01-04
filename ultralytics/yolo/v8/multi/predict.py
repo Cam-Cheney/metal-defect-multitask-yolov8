@@ -38,6 +38,8 @@ class MultiPredictor(BasePredictor): # edited
                                         max_det=self.args.max_det,
                                         classes=self.args.classes)
 
+        self.args.data = 'datasets/multi.yaml' if self.args.data is None else self.args.data # edited
+
         results = []
         for i, pred in enumerate(preds):
             orig_img = orig_imgs[i] if isinstance(orig_imgs, list) else orig_imgs
