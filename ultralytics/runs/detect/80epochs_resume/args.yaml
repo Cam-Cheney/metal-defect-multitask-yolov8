@@ -1,13 +1,11 @@
 task: detect
 mode: train
-model: runs/detect/80epochs_synthetic/weights/best.pt
-data: /home/tham/Desktop/ocr_real/data.yaml
+model: runs/detect/80epochs_synthetic/best.pt
+data: /home/tham/Desktop/roboflow_ocr4/data.yaml
 epochs: 80
 patience: 50
 batch: 12
-imgsz:
-- 640
-- 640
+imgsz: 640
 save: true
 save_period: -1
 cache: false
