@@ -95,27 +95,38 @@ class BaseMixTransform:
         # Get images information will be used for Mosaic or MixUp
         mix_labels = [self.dataset.get_label_info(i) for i in indexes]
 
-        if hasattr(self.dataset, 'global_count'):
-            tem_list = [file[self.dataset.global_count] for file in mix_labels]
-            mix_labels = tem_list
-        elif self.dataset.together:
-            mix_labels_list = []
-            for count in range(len(self.dataset.data['labels_list'])): # edited
-                tem_list = [file[count] for file in mix_labels]
-                mix_labels_list.append(tem_list)
+        if 'labels_list' in self.dataset.data.keys(): # edited
+            if hasattr(self.dataset, 'global_count'):
+                tem_list = [file[self.dataset.global_count] for file in mix_labels]
+                mix_labels = tem_list
+            elif self.dataset.together:
+                mix_labels_list = []
+                for count in range(len(self.dataset.data['labels_list'])): # edited
+                    tem_list = [file[count] for file in mix_labels]
+                    mix_labels_list.append(tem_list)
 
-        if self.pre_transform is not None:
-            for mix_labels in mix_labels_list:
+            if self.pre_transform is not None:
+                for mix_labels in mix_labels_list:
+                    for i, data in enumerate(mix_labels):
+                        mix_labels[i] = self.pre_transform(data)
+            for i, mix_labels in enumerate(mix_labels_list):
+                labels[i]['mix_labels'] = mix_labels
+
+            # Mosaic or MixUp
+            labels = self._mix_transform(labels)
+            for label in labels:
+                label.pop('mix_labels', None)
+            return labels
+        else:
+            if self.pre_transform is not None:
                 for i, data in enumerate(mix_labels):
                     mix_labels[i] = self.pre_transform(data)
-        for i, mix_labels in enumerate(mix_labels_list):
-            labels[i]['mix_labels'] = mix_labels
+            labels['mix_labels'] = mix_labels
 
-        # Mosaic or MixUp
-        labels = self._mix_transform(labels)
-        for label in labels:
-            label.pop('mix_labels', None)
-        return labels
+            # Mosaic or MixUp
+            labels = self._mix_transform(labels)
+            labels.pop('mix_labels', None)
+            return labels
 
     def _mix_transform(self, labels):
         """Applies MixUp or Mosaic augmentation to the label dictionary."""
@@ -156,19 +167,62 @@ class Mosaic(BaseMixTransform):
 
     def _mix_transform(self, labels_list):
         """Apply mixup transformation to the input image and labels."""
-        for labels in labels_list:
+        if isinstance(labels_list, list): # edited
+            for labels in labels_list:
+                assert labels.get('rect_shape', None) is None, 'rect and mosaic are mutually exclusive.'
+                assert len(labels.get('mix_labels', [])), 'There are no other images for mosaic augment.'
+            return self._mosaic4(labels_list) if self.n == 4 else self._mosaic9(labels_list)  ###### Jiayuan: only support mosaic4.
+        else:
+            labels = labels_list
             assert labels.get('rect_shape', None) is None, 'rect and mosaic are mutually exclusive.'
             assert len(labels.get('mix_labels', [])), 'There are no other images for mosaic augment.'
-        return self._mosaic4(labels_list) if self.n == 4 else self._mosaic9(labels_list)  ###### Jiayuan: only support mosaic4.
+            return self._mosaic4(labels) if self.n == 4 else self._mosaic9(labels)
 
     def _mosaic4(self, labels_list):
         """Create a 2x2 image mosaic."""
-        new_labels_list = []
-        s = self.imgsz
-        yc, xc = (int(random.uniform(-x, 2 * s + x)) for x in self.border)  # mosaic center x, y
+        if isinstance(labels_list, list): # edited
+            new_labels_list = []
+            s = self.imgsz
+            yc, xc = (int(random.uniform(-x, 2 * s + x)) for x in self.border)  # mosaic center x, y
 
-        for labels in labels_list:
+            for labels in labels_list:
+                mosaic_labels = []
+                for i in range(4):
+                    labels_patch = labels if i == 0 else labels['mix_labels'][i - 1]
+                    # Load image
+                    img = labels_patch['img']
+                    h, w = labels_patch.pop('resized_shape')
+
+                    # Place img in img4
+                    if i == 0:  # top left
+                        img4 = np.full((s * 2, s * 2, img.shape[2]), 114, dtype=np.uint8)  # base image with 4 tiles
+                        x1a, y1a, x2a, y2a = max(xc - w, 0), max(yc - h, 0), xc, yc  # xmin, ymin, xmax, ymax (large image)
+                        x1b, y1b, x2b, y2b = w - (x2a - x1a), h - (y2a - y1a), w, h  # xmin, ymin, xmax, ymax (small image)
+                    elif i == 1:  # top right
+                        x1a, y1a, x2a, y2a = xc, max(yc - h, 0), min(xc + w, s * 2), yc
+                        x1b, y1b, x2b, y2b = 0, h - (y2a - y1a), min(w, x2a - x1a), h
+                    elif i == 2:  # bottom left
+                        x1a, y1a, x2a, y2a = max(xc - w, 0), yc, xc, min(s * 2, yc + h)
+                        x1b, y1b, x2b, y2b = w - (x2a - x1a), 0, w, min(y2a - y1a, h)
+                    elif i == 3:  # bottom right
+                        x1a, y1a, x2a, y2a = xc, yc, min(xc + w, s * 2), min(s * 2, yc + h)
+                        x1b, y1b, x2b, y2b = 0, 0, min(w, x2a - x1a), min(y2a - y1a, h)
+
+                    img4[y1a:y2a, x1a:x2a] = img[y1b:y2b, x1b:x2b]  # img4[ymin:ymax, xmin:xmax]
+                    padw = x1a - x1b
+                    padh = y1a - y1b
+
+                    labels_patch = self._update_labels(labels_patch, padw, padh)
+                    mosaic_labels.append(labels_patch)
+                final_labels = self._cat_labels(mosaic_labels)
+                final_labels['img'] = img4
+                new_labels_list.append(final_labels)
+            return new_labels_list
+        else:
+            labels = labels_list
             mosaic_labels = []
+            s = self.imgsz
+            yc, xc = (int(random.uniform(-x, 2 * s + x)) for x in self.border)  # mosaic center x, y
             for i in range(4):
                 labels_patch = labels if i == 0 else labels['mix_labels'][i - 1]
                 # Load image
@@ -198,8 +252,7 @@ class Mosaic(BaseMixTransform):
                 mosaic_labels.append(labels_patch)
             final_labels = self._cat_labels(mosaic_labels)
             final_labels['img'] = img4
-            new_labels_list.append(final_labels)
-        return new_labels_list
+            return final_labels
 
     def _mosaic9(self, labels):
         """Create a 3x3 image mosaic."""
@@ -435,7 +488,54 @@ class RandomPerspective:
         Args:
             labels (dict): a dict of `bboxes`, `segments`, `keypoints`.
         """
-        for count, labels in enumerate(labels_list):
+        if isinstance(labels_list, list): # edited
+            for count, labels in enumerate(labels_list):
+                if self.pre_transform and 'mosaic_border' not in labels:
+                    labels = self.pre_transform(labels)
+                    labels.pop('ratio_pad')  # do not need ratio pad
+
+                img = labels['img']
+                cls = labels['cls']
+                instances = labels.pop('instances')
+                # Make sure the coord formats are right
+                instances.convert_bbox(format='xyxy')
+                instances.denormalize(*img.shape[:2][::-1])
+
+                border = labels.pop('mosaic_border', self.border)
+                self.size = img.shape[1] + border[1] * 2, img.shape[0] + border[0] * 2  # w, h
+                # M is affine matrix
+                # scale for func:`box_candidates`
+                if count == 0:
+                    img_affine, M_affine, scale_affine = self.affine_transform(img, border)
+
+                bboxes = self.apply_bboxes(instances.bboxes, M_affine)
+
+                segments = instances.segments
+                keypoints = instances.keypoints
+                # Update bboxes if there are segments.
+                if len(segments):
+                    bboxes, segments = self.apply_segments(segments, M_affine)
+
+                if keypoints is not None:
+                    keypoints = self.apply_keypoints(keypoints, M_affine)
+                new_instances = Instances(bboxes, segments, keypoints, bbox_format='xyxy', normalized=False)
+                # Clip
+                new_instances.clip(*self.size)
+
+                # Filter instances
+                instances.scale(scale_w=scale_affine, scale_h=scale_affine, bbox_only=True)
+                # Make the bboxes have the same scale with new_bboxes
+                # print(labels["im_file"])
+                i = self.box_candidates(box1=instances.bboxes.T,
+                                        box2=new_instances.bboxes.T,
+                                        area_thr=0.01 if len(segments) else 0.10)
+                labels['instances'] = new_instances[i]
+                labels['cls'] = cls[i]
+                labels['img'] = img_affine.copy()
+                labels['resized_shape'] = img_affine.shape[:2]
+            return labels_list
+        else:
+            labels = labels_list
             if self.pre_transform and 'mosaic_border' not in labels:
                 labels = self.pre_transform(labels)
                 labels.pop('ratio_pad')  # do not need ratio pad
@@ -451,35 +551,33 @@ class RandomPerspective:
             self.size = img.shape[1] + border[1] * 2, img.shape[0] + border[0] * 2  # w, h
             # M is affine matrix
             # scale for func:`box_candidates`
-            if count == 0:
-                img_affine, M_affine, scale_affine = self.affine_transform(img, border)
+            img, M, scale = self.affine_transform(img, border)
 
-            bboxes = self.apply_bboxes(instances.bboxes, M_affine)
+            bboxes = self.apply_bboxes(instances.bboxes, M)
 
             segments = instances.segments
             keypoints = instances.keypoints
             # Update bboxes if there are segments.
             if len(segments):
-                bboxes, segments = self.apply_segments(segments, M_affine)
+                bboxes, segments = self.apply_segments(segments, M)
 
             if keypoints is not None:
-                keypoints = self.apply_keypoints(keypoints, M_affine)
+                keypoints = self.apply_keypoints(keypoints, M)
             new_instances = Instances(bboxes, segments, keypoints, bbox_format='xyxy', normalized=False)
             # Clip
             new_instances.clip(*self.size)
 
             # Filter instances
-            instances.scale(scale_w=scale_affine, scale_h=scale_affine, bbox_only=True)
+            instances.scale(scale_w=scale, scale_h=scale, bbox_only=True)
             # Make the bboxes have the same scale with new_bboxes
-            # print(labels["im_file"])
             i = self.box_candidates(box1=instances.bboxes.T,
                                     box2=new_instances.bboxes.T,
                                     area_thr=0.01 if len(segments) else 0.10)
             labels['instances'] = new_instances[i]
             labels['cls'] = cls[i]
-            labels['img'] = img_affine.copy()
-            labels['resized_shape'] = img_affine.shape[:2]
-        return labels_list
+            labels['img'] = img
+            labels['resized_shape'] = img.shape[:2]
+            return labels
 
     def box_candidates(self, box1, box2, wh_thr=2, ar_thr=100, area_thr=0.1, eps=1e-16):  # box1(4,n), box2(4,n)
         # Compute box candidates: box1 before augment, box2 after augment, wh_thr (pixels), aspect_ratio_thr, area_ratio
@@ -498,23 +596,40 @@ class RandomHSV:
 
     def __call__(self, labels_list):
         """Applies random horizontal or vertical flip to an image with a given probability."""
-        labels = labels_list[0]
-        img = labels['img']
-        if self.hgain or self.sgain or self.vgain:
-            r = np.random.uniform(-1, 1, 3) * [self.hgain, self.sgain, self.vgain] + 1  # random gains
-            hue, sat, val = cv2.split(cv2.cvtColor(img, cv2.COLOR_BGR2HSV))
-            dtype = img.dtype  # uint8
+        if isinstance(labels_list, list): # edited
+            labels = labels_list[0]
+            img = labels['img']
+            if self.hgain or self.sgain or self.vgain:
+                r = np.random.uniform(-1, 1, 3) * [self.hgain, self.sgain, self.vgain] + 1  # random gains
+                hue, sat, val = cv2.split(cv2.cvtColor(img, cv2.COLOR_BGR2HSV))
+                dtype = img.dtype  # uint8
 
-            x = np.arange(0, 256, dtype=r.dtype)
-            lut_hue = ((x * r[0]) % 180).astype(dtype)
-            lut_sat = np.clip(x * r[1], 0, 255).astype(dtype)
-            lut_val = np.clip(x * r[2], 0, 255).astype(dtype)
+                x = np.arange(0, 256, dtype=r.dtype)
+                lut_hue = ((x * r[0]) % 180).astype(dtype)
+                lut_sat = np.clip(x * r[1], 0, 255).astype(dtype)
+                lut_val = np.clip(x * r[2], 0, 255).astype(dtype)
 
-            im_hsv = cv2.merge((cv2.LUT(hue, lut_hue), cv2.LUT(sat, lut_sat), cv2.LUT(val, lut_val)))
-            cv2.cvtColor(im_hsv, cv2.COLOR_HSV2BGR, dst=img)  # no return needed
-        for label in labels_list:
-            label['img'] = labels['img'].copy()
-        return labels_list
+                im_hsv = cv2.merge((cv2.LUT(hue, lut_hue), cv2.LUT(sat, lut_sat), cv2.LUT(val, lut_val)))
+                cv2.cvtColor(im_hsv, cv2.COLOR_HSV2BGR, dst=img)  # no return needed
+            for label in labels_list:
+                label['img'] = labels['img'].copy()
+            return labels_list
+        else:
+            labels = labels_list
+            img = labels['img']
+            if self.hgain or self.sgain or self.vgain:
+                r = np.random.uniform(-1, 1, 3) * [self.hgain, self.sgain, self.vgain] + 1  # random gains
+                hue, sat, val = cv2.split(cv2.cvtColor(img, cv2.COLOR_BGR2HSV))
+                dtype = img.dtype  # uint8
+
+                x = np.arange(0, 256, dtype=r.dtype)
+                lut_hue = ((x * r[0]) % 180).astype(dtype)
+                lut_sat = np.clip(x * r[1], 0, 255).astype(dtype)
+                lut_val = np.clip(x * r[2], 0, 255).astype(dtype)
+
+                im_hsv = cv2.merge((cv2.LUT(hue, lut_hue), cv2.LUT(sat, lut_sat), cv2.LUT(val, lut_val)))
+                cv2.cvtColor(im_hsv, cv2.COLOR_HSV2BGR, dst=img)  # no return needed
+            return labels
 
 
 class RandomFlip:
@@ -529,13 +644,36 @@ class RandomFlip:
 
     def __call__(self, labels_list):
         """Resize image and padding for detection, instance segmentation, pose."""
-        horizontal = None
-        vertical = None
-        if self.direction == 'horizontal' and random.random() < self.p:
-            horizontal = True
-        if self.direction == 'vertical' and random.random() < self.p:
-            vertical = True
-        for labels in labels_list:
+        if isinstance(labels_list, list): # edited
+            horizontal = None
+            vertical = None
+            if self.direction == 'horizontal' and random.random() < self.p:
+                horizontal = True
+            if self.direction == 'vertical' and random.random() < self.p:
+                vertical = True
+            for labels in labels_list:
+                img = labels['img']
+                instances = labels.pop('instances')
+                instances.convert_bbox(format='xywh')
+                h, w = img.shape[:2]
+                h = 1 if instances.normalized else h
+                w = 1 if instances.normalized else w
+
+                # Flip up-down
+                if vertical:
+                    img = np.flipud(img)
+                    instances.flipud(h)
+                if horizontal:
+                    img = np.fliplr(img)
+                    instances.fliplr(w)
+                    # For keypoints
+                    if self.flip_idx is not None and instances.keypoints is not None:
+                        instances.keypoints = np.ascontiguousarray(instances.keypoints[:, self.flip_idx, :])
+                labels['img'] = np.ascontiguousarray(img)
+                labels['instances'] = instances
+            return labels_list
+        else:
+            labels = labels_list
             img = labels['img']
             instances = labels.pop('instances')
             instances.convert_bbox(format='xywh')
@@ -544,10 +682,10 @@ class RandomFlip:
             w = 1 if instances.normalized else w
 
             # Flip up-down
-            if vertical:
+            if self.direction == 'vertical' and random.random() < self.p:
                 img = np.flipud(img)
                 instances.flipud(h)
-            if horizontal:
+            if self.direction == 'horizontal' and random.random() < self.p:
                 img = np.fliplr(img)
                 instances.fliplr(w)
                 # For keypoints
@@ -555,7 +693,7 @@ class RandomFlip:
                     instances.keypoints = np.ascontiguousarray(instances.keypoints[:, self.flip_idx, :])
             labels['img'] = np.ascontiguousarray(img)
             labels['instances'] = instances
-        return labels_list
+            return labels
 
 
 class LetterBox:
@@ -635,7 +773,41 @@ class CopyPaste:
 
     def __call__(self, labels_list):
         """Implement Copy-Paste augmentation https://arxiv.org/abs/2012.07177, labels as nx5 np.array(cls, xyxy)."""
-        for labels in labels_list:
+        if isinstance(labels_list, list): # edited
+            for labels in labels_list:
+                im = labels['img']
+                cls = labels['cls']
+                h, w = im.shape[:2]
+                instances = labels.pop('instances')
+                instances.convert_bbox(format='xyxy')
+                instances.denormalize(w, h)
+                if self.p and len(instances.segments):
+                    n = len(instances)
+                    _, w, _ = im.shape  # height, width, channels
+                    im_new = np.zeros(im.shape, np.uint8)
+
+                    # Calculate ioa first then select indexes randomly
+                    ins_flip = deepcopy(instances)
+                    ins_flip.fliplr(w)
+
+                    ioa = bbox_ioa(ins_flip.bboxes, instances.bboxes)  # intersection over area, (N, M)
+                    indexes = np.nonzero((ioa < 0.30).all(1))[0]  # (N, )
+                    n = len(indexes)
+                    for j in random.sample(list(indexes), k=round(self.p * n)):
+                        cls = np.concatenate((cls, cls[[j]]), axis=0)
+                        instances = Instances.concatenate((instances, ins_flip[[j]]), axis=0)
+                        cv2.drawContours(im_new, instances.segments[[j]].astype(np.int32), -1, (1, 1, 1), cv2.FILLED)
+
+                    result = cv2.flip(im, 1)  # augment segments (flip left-right)
+                    i = cv2.flip(im_new, 1).astype(bool)
+                    im[i] = result[i]  # cv2.imwrite('debug.jpg', im)  # debug
+
+                labels['img'] = im
+                labels['cls'] = cls
+                labels['instances'] = instances
+            return labels_list
+        else:
+            labels = labels_list
             im = labels['img']
             cls = labels['cls']
             h, w = im.shape[:2]
@@ -666,7 +838,7 @@ class CopyPaste:
             labels['img'] = im
             labels['cls'] = cls
             labels['instances'] = instances
-        return labels_list
+            return labels
 
 
 class Albumentations:
@@ -690,7 +862,6 @@ class Albumentations:
                 A.RandomGamma(p=0.0),
                 A.ImageCompression(quality_lower=75, p=0.0)]  # transforms
             self.transform = A.Compose(T, bbox_params=A.BboxParams(format='yolo', label_fields=['class_labels']))
-
             LOGGER.info(prefix + ', '.join(f'{x}'.replace('always_apply=False, ', '') for x in T if x.p))
         except ImportError:  # package not installed, skip
             pass
@@ -699,7 +870,26 @@ class Albumentations:
 
     def __call__(self, labels_list):
         """Generates object detections and returns a dictionary with detection results."""
-        for labels in labels_list:
+        if isinstance(labels_list, list): # edited
+            for labels in labels_list:
+                im = labels['img']
+                cls = labels['cls']
+                if len(cls):
+                    labels['instances'].convert_bbox('xywh')
+                    labels['instances'].normalize(*im.shape[:2][::-1])
+                    bboxes = labels['instances'].bboxes
+                    # TODO: add supports of segments and keypoints
+                    if self.transform and random.random() < self.p:
+                        print('This is wrong beacsue I did not change Albumentations code for multi task ')
+                        new = self.transform(image=im, bboxes=bboxes, class_labels=cls)  # transformed
+                        if len(new['class_labels']) > 0:  # skip update if no bbox in new im
+                            labels['img'] = new['image']
+                            labels['cls'] = np.array(new['class_labels'])
+                            bboxes = np.array(new['bboxes'])
+                    labels['instances'].update(bboxes=bboxes)
+            return labels_list
+        else:
+            labels = labels_list
             im = labels['img']
             cls = labels['cls']
             if len(cls):
@@ -708,14 +898,13 @@ class Albumentations:
                 bboxes = labels['instances'].bboxes
                 # TODO: add supports of segments and keypoints
                 if self.transform and random.random() < self.p:
-                    print('This is wrong beacsue I did not change Albumentations code for multi task ')
                     new = self.transform(image=im, bboxes=bboxes, class_labels=cls)  # transformed
                     if len(new['class_labels']) > 0:  # skip update if no bbox in new im
                         labels['img'] = new['image']
                         labels['cls'] = np.array(new['class_labels'])
                         bboxes = np.array(new['bboxes'])
                 labels['instances'].update(bboxes=bboxes)
-        return labels_list
+            return labels
 
 
 # TODO: technically this is not an augmentation, maybe we should put this to another files
@@ -741,7 +930,7 @@ class Format:
 
     def __call__(self, labels_list):
         """Return formatted image, classes, bounding boxes & keypoints to be used by 'collate_fn'."""
-        if isinstance(labels_list,list):
+        if isinstance(labels_list, list): # edited
             for count, labels in enumerate(labels_list):
                 img = labels.pop('img')
                 h, w = img.shape[:2]
