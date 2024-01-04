@@ -228,7 +228,7 @@ class BasePredictor:
                                                   any(getattr(self.dataset, 'video_flag', [False]))):  # videos
             LOGGER.warning(STREAM_WARNING)
         if self.args.task == 'multi': # edited # TODO: Hardcoded
-            self.vid_path, self.vid_writer = [[None] * self.dataset.bs, [None] * self.dataset.bs], [[None] * self.dataset.bs, [None] * self.dataset.bs] 
+            self.vid_path, self.vid_writer = [[None] * self.dataset.bs, [None] * self.dataset.bs, [None] * self.dataset.bs], [[None] * self.dataset.bs, [None] * self.dataset.bs, [None] * self.dataset.bs] 
         else:
             self.vid_path, self.vid_writer = [None] * self.dataset.bs, [None] * self.dataset.bs
 
