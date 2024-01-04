@@ -5,11 +5,11 @@ from ultralytics import YOLO
 import torch
 
 # model prediction
-model = YOLO('runs/multi/80epochs_ocr/weights/best.pt')
-results = model.predict(source='images/VF2073.jpg', save=True)
+model = YOLO('runs/multi/80epochs_hard_960_resume/weights/best.pt')
+results = model.predict(source='images/VGX1959.jpeg', conf=0.2, iou=0.1, imgsz=960)
 
 # Car colour detection
-car_result = results[1][0]
+car_result = results[2][0]
 colours = car_result.names
 
 # get car bounding boxes
@@ -19,21 +19,25 @@ for idx, item in enumerate(car_result.boxes.cls):
     colour = colours[int(item)]
     cars.append([colour, car_bboxes[idx]])
 
+
+# License plate detection
+license_plate_result = results[1][0]
+
+# get license plate bounding boxes
+license_plates = license_plate_result.boxes.xyxy.tolist()
+
+
 # OCR
 ocr_result = results[0][0]
 names = ocr_result.names
 
-# get license plate and characters bounding boxes
-license_plates = []
+# get characters bounding boxes
 char_bboxes = []
 char_names = []
 bboxes = ocr_result.boxes.xyxy
 for idx, item in enumerate(ocr_result.boxes.cls):
-    if names[int(item)] == 'licensePlate':
-        license_plates.append(bboxes[idx])
-    else:
-        char_bboxes.append(bboxes[idx])
-        char_names.append(names[int(item)])
+    char_bboxes.append(bboxes[idx])
+    char_names.append(names[int(item)])
 
 
 # Assign license plate to corresponding car
