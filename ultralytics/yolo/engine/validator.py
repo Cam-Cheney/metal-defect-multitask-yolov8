@@ -204,7 +204,6 @@ class BaseValidator:
                 if isinstance(self.names, dict):
                     sub_dicts = [{} for _ in self.data['nc_list']]
                     current_index = 0
-
                     for idx, split_point in enumerate(self.data['nc_list']):
                         sub_dict = {}
                         for key, value in self.names.items():
@@ -214,7 +213,7 @@ class BaseValidator:
                                 sub_dict[key] = value
 
                         sub_dicts[idx] = sub_dict
-                        current_index = split_point
+                        current_index += split_point
                     self.names = sub_dicts
 
             if self.args.plots and batch_i < 3:
