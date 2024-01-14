@@ -439,7 +439,7 @@ def plot_results(file='path/to/results.csv', dir='', segment=False, pose=False, 
     import pandas as pd
     save_dir = Path(file).parent if file else Path(dir)
     if labels_list: # edited
-        for name, keep in [[labels_list[0] ,'first'], [labels_list[1], 'last']]: 
+        for name, keep in [[labels_list[0] ,'first'], [labels_list[1], 'second'], [labels_list[2], 'last']]: 
             if classify:
                 fig, ax = plt.subplots(2, 2, figsize=(6, 6), tight_layout=True)
                 index = [1, 4, 2, 3]
@@ -457,7 +457,12 @@ def plot_results(file='path/to/results.csv', dir='', segment=False, pose=False, 
             assert len(files), f'No results.csv files found in {save_dir.resolve()}, nothing to plot.'
             for f in files:
                 try:
-                    data = pd.read_csv(f).drop_duplicates(subset=['                  epoch'], keep=keep)
+                    if keep == 'second': # edited
+                        df = pd.read_csv(f)
+                        mask = df.duplicated(subset=['                  epoch'], keep='first') & df.duplicated(subset=['                  epoch'], keep='last')
+                        data = df[mask]
+                    else:
+                        data = pd.read_csv(f).drop_duplicates(subset=['                  epoch'], keep=keep)
                     s = [x.strip() for x in data.columns]
                     x = data.values[:, 0]
                     for i, j in enumerate(index):
