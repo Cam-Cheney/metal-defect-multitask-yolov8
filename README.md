@@ -50,4 +50,5 @@ YOLOv8-multi-detection-head
 ```
 
 ## Multi-head setting
+![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true)
 ![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
