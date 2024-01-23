@@ -24,5 +24,8 @@ cd YOLOv8-multi-detection-head
 conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
 ```
 
-## Multi-tas
-https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/0.%20multi_task.md
+## How to use the repo
+1. [For multi-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/0.%20multi_task.md)
+2. [For single-task setup]
+
+
