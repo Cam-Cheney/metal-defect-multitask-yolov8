@@ -61,7 +61,7 @@ YOLOv8-multi-detection-head
 
 2. Training
 - Inside ```train.py```, create ```YOLO=model(<your_multitask_model_yaml>, task='multi')``` using your .yaml model config file
-- make sure you set ```task=multi``` in ```model.train()```
+- make sure you set ```task='multi'``` in ```model.train()```
 ```
 import sys, os
 sys.path.insert(0, os.path.dirname(os.getcwd()))
@@ -77,5 +77,17 @@ model.train(data='datasets/multi.yaml', batch=12, epochs=40, imgsz=960, val=True
  
 
 3. Testing
+- The trained model will be saved in ```runs/detect/FOLDER/weights/best.pt```
+- Inside ```val.py```, load the model using ```YOLO('runs/detect/FOLDER/weights/best.pt')```
+```
+import sys, os
+sys.path.insert(0, os.path.dirname(os.getcwd()))
+
+from ultralytics import YOLO
+
+model = YOLO('runs/detect/80epochs_resume_all/weights/best.pt') # Validate the model
+
+model.val(data='datasets/multi.yaml', task='multi', conf=0.2, iou=0.1, imgsz=960)
+```
 
 4. Inference
