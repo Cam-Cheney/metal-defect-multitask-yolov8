@@ -60,8 +60,9 @@ YOLOv8-multi-detection-head
 &nbsp;&nbsp;![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
 
 2. Training
-- Inside
-- ```
+- Inside ```train.py```
+-
+```
   import sys, os
 sys.path.insert(0, os.path.dirname(os.getcwd()))
 
@@ -73,7 +74,9 @@ model = YOLO('models/v8/yolov8-multi.yaml', task='multi').load('yolov8n.pt')  # 
 
 # Train the model
 model.train(data='datasets/multi.yaml', batch=12, epochs=80, imgsz=960, val=True, task='multi')
-  ```
+```
+ 
+
 3. Testing
 
 4. Inference
