@@ -60,7 +60,8 @@ YOLOv8-multi-detection-head
 &nbsp;&nbsp;![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
 
 2. Training
-- Inside ```train.py```, make sure you set ```task=multi``` in ```model.train()```
+- Inside ```train.py```, create ```YOLO=model(<your_multitask_model_yaml>, task='multi')``` using your .yaml model config file
+- make sure you set ```task=multi``` in ```model.train()```
 ```
 import sys, os
 sys.path.insert(0, os.path.dirname(os.getcwd()))
