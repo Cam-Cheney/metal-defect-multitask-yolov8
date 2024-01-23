@@ -44,9 +44,9 @@ conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cud
 # install remaining requirements
 # pip install ultralytics==8.0.105 # do not install, use the provided ultralytics in our repo
 ```
+# NEW
 
-
-
+### Dataset format
 ```
 The id represent the correspondence relation
 ├─dataset root
