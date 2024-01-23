@@ -38,6 +38,29 @@ conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cud
 
 ### Dataset format
 ```
+YOLOv8-multi-detection-head
+├── ultralytics
+├── datasets
+│   ├── images
+│   │   ├── train
+│   │   ├── val
+│   │   ├── test
+│   ├── detection-ocr
+│   │   ├── labels
+│   │   │   ├── train
+│   │   │   ├── val
+│   │   │   ├── test
+│   ├── detection-license-plate
+│   │   ├── labels
+│   │   │   ├── train
+│   │   │   ├── val
+│   │   │   ├── test
+│   ├── detection-car-colour
+│   │   ├── labels
+│   │   │   ├── train
+│   │   │   ├── val
+│   │   │   ├── test
+
 The id represent the correspondence relation
 ├─dataset root
 │ ├─images
