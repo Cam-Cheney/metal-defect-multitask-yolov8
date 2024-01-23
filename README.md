@@ -50,7 +50,7 @@ YOLOv8-multi-detection-head
 │   │   │   ├── test
 ```
 
-## Multi-head setting
+## Multi-head setting (example)
 1. Setup model config
 - For example, our model config is: ```YOLOv8-multi-detection-head/ultralytics/models/v8/yolov8-multi.yaml```
 - Change ```tnc``` to the total number of class (sum of all tasks) </br>
@@ -58,3 +58,9 @@ YOLOv8-multi-detection-head
 - Change the class number for each head you have
 - In our case, our Head (1, 2, 3) has (34, 1, 6) classes, respectively </br>
 &nbsp;&nbsp;![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
+
+2. Training
+
+3. Testing
+
+4. Inference
