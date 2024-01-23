@@ -18,9 +18,6 @@ cd YOLOv8-multi-detection-head
 
 # install pytorch 1.13.1
 conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
-
-# install remaining requirements
-# pip install ultralytics==8.0.105 # do not install, use the provided ultralytics in our repo
 ```
 
 # NEW
