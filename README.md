@@ -56,5 +56,5 @@ YOLOv8-multi-detection-head
 - Change ```tnc``` to the total number of class (sum of all tasks)
 - ![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true)
 - Change the class number for each head you have
-- In our cae, our Head/Task 1, 2, 3 has 34, 1, 6 classes, respectively
+- In our case, our Head/Task 1, 2, 3 has 34, 1, 6 classes, respectively
 - ![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
