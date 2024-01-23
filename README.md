@@ -24,7 +24,9 @@ cd YOLOv8-multi-detection-head
 conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
 ```
 
-## Dataset format
+## Multi-head setting (example)
+1. Dataset format
+- Dataset format for multi-task
 ```
 YOLOv8-multi-detection-head
 ├── ultralytics
@@ -50,8 +52,11 @@ YOLOv8-multi-detection-head
 │   │   │   ├── test
 ```
 
-## Multi-head setting (example)
-1. Setup model config
+2. Setup dataset config
+```
+```
+
+3. Setup model config
 - For example, our model config is: ```YOLOv8-multi-detection-head/ultralytics/models/v8/yolov8-multi.yaml```
 - Change ```tnc``` to the total number of class (sum of all tasks) </br>
 &nbsp;&nbsp;![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true)
@@ -59,7 +64,7 @@ YOLOv8-multi-detection-head
 - In our case, our Head (1, 2, 3) has (34, 1, 6) classes, respectively </br>
 &nbsp;&nbsp;![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
 
-2. Training
+4. Training
 - Inside ```train.py```, create ```YOLO=model(<your_multitask_model_yaml>, task='multi')``` using your .yaml model config file
 - make sure you set ```task='multi'``` in ```model.train()```
 ```
@@ -76,7 +81,7 @@ model.train(data='datasets/multi.yaml', batch=12, epochs=40, imgsz=960, val=True
 ```
  
 
-3. Testing
+5. Testing (test or val)
 - The trained model will be saved in ```runs/detect/FOLDER/weights/best.pt```
 - Inside ```val.py```, load the model using ```YOLO('runs/detect/FOLDER/weights/best.pt')```
 ```
@@ -92,4 +97,4 @@ model = YOLO('runs/detect/80epochs_resume_all/weights/best.pt') # Validate the m
 model.val(data='datasets/multi.yaml', task='multi', conf=0.2, iou=0.1, imgsz=960)
 ```
 
-4. Inference
+6. Inference
