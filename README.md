@@ -3,6 +3,9 @@
 
 This repository is developed for multi-task learning using YOLOv8n backbone with two detection heads. The codebase has been developed with ultralytics==8.0.105 and torch==1.13.1+cu117.
 
+Limitations:
+- [ ] currently we only validate for YOLOv8n multi-task setup
+
 ## Setup the Repo
 ```
 # Create a conda environment for yolov8-mtl and activate it
@@ -45,3 +48,5 @@ YOLOv8-multi-detection-head
 │   │   │   ├── val
 │   │   │   ├── test
 ```
+
+## Multi-head setting
