@@ -54,6 +54,38 @@ YOLOv8-multi-detection-head
 
 2. Setup dataset config
 ```
+# Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
+path: /home/tham/Desktop/carData4  # dataset root dir
+
+# Train/val/test image paths for all tasks
+train: ../images/train  # train images for object detection (relative to 'path')
+val: ../images/val  # val images for object detection (relative to 'path')
+test: ../images/test  # test images for object detection (relative to 'path') (optional)
+
+labels_list:
+  - detection-ocr 
+  - detection-license-plate
+  - detection-car-colour
+
+tnc: 41  # number of classes
+nc_list: [34, 1, 6]
+map: [None, None, None]
+
+# Classes for all tasks
+names:
+  0: 0
+  1: 1
+  2: 2
+    .
+    .
+    .
+  10: A
+  11: B
+  12: C
+    .
+    .
+    .
+  40: white
 ```
 
 3. Setup model config
