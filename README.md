@@ -33,3 +33,7 @@ conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cud
 5. There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
 
 To address Limitation 1 and 2, you can edit [YOLOv8-multi-detection-head/ultralytics/nn/tasks.py](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/ultralytics/nn/tasks.py)
+
+## TODO
+- [ ] How to adaptively load number of heads (for YOLOv8n only)
+- [ ] model.val fix
