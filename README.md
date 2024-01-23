@@ -55,25 +55,26 @@ YOLOv8-multi-detection-head
 2. Setup dataset config
 - please change ```path```, ```labels_list```, ```tnc```, ```nc_list``` accordingly
 - then, list out all the names for your classes under ```names```
+
 ```
 # Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
-path: /home/tham/Desktop/carData4  # dataset root dir
+path: /home/tham/Desktop/carData4  # TODO: absolute path to your datasets
 
 # Train/val/test image paths for all tasks
-train: ../images/train        # train images for object detection (relative to 'path')
-val: ../images/val            # val images for object detection   (relative to 'path')
-test: ../images/test          # test images for object detection  (relative to 'path') (optional)
+train: ../images/train             # train images for object detection (relative to 'path')
+val: ../images/val                 # val images for object detection   (relative to 'path')
+test: ../images/test               # test images for object detection  (relative to 'path') (optional)
 
-labels_list:                    # must follow the exact naming and sequence in your dataset folder <YOLOv8-multi-detection-head/datasets>
+labels_list:                       # TODO: must follow the exact naming and sequence in your dataset folder <YOLOv8-multi-detection-head/datasets>
   - detection-ocr 
   - detection-license-plate
   - detection-car-colour
 
-tnc: 41  # number of classes
-nc_list: [34, 1, 6]
+tnc: 41  # number of classes       # TODO: total number of classes
+nc_list: [34, 1, 6]                # TODO: number of classes for each head/task
 map: [None, None, None]
 
-# Classes for all tasks
+# Classes for all tasks            # TODO: list down the names for each class ID
 names:
   0: 0
   1: 1
