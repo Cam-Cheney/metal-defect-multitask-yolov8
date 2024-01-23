@@ -25,8 +25,10 @@ conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cud
 2. [For single-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/2.%20single_task.md)
 
 Limitations:
-- [ ] The code now is hardcoded for three heads
-- [ ] We only validated the code for three-heads YOLOv8n multi-task setup 
-- [ ] As for now, there are no plans to update the code for multi-task setup other than v8
-- [ ] model.val() currently on evaluate on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml :/
-- [ ] There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
+1. The code now is hardcoded for three heads
+2. We only validated the code for three-heads YOLOv8n multi-task setup 
+3. As for now, there are no plans to update the code for multi-task setup other than v8
+4. model.val() currently on evaluate on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml :/
+5. There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
+
+To address Limitation 1 and 2, you can edit [YOLOv8-multi-detection-head/ultralytics/nn/tasks.py](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/ultralytics/nn/tasks.py)
