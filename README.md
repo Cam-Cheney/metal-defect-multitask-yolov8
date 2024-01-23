@@ -5,8 +5,8 @@ This repository is developed for multi-task learning using YOLOv8n backbone with
 
 Limitations:
 - [ ] The code now is hardcoded for three heads
-- [ ] currently we only validate for YOLOv8n multi-task setup
-- [ ] as for now, there are no plans to update the code for multi-task setup other than v8
+- [ ] We only validated the code for three-heads YOLOv8n multi-task setup 
+- [ ] As for now, there are no plans to update the code for multi-task setup other than v8
 - [ ] model.val() currently on evaluate on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml :/
 - [ ] There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
 
