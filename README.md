@@ -3,14 +3,6 @@
 
 This repository is developed for multi-task learning using YOLOv8n backbone with two detection heads. The codebase has been developed with ultralytics==8.0.105 and torch==1.13.1+cu117.
 
-Limitations:
-- [ ] The code now is hardcoded for three heads
-- [ ] We only validated the code for three-heads YOLOv8n multi-task setup 
-- [ ] As for now, there are no plans to update the code for multi-task setup other than v8
-- [ ] model.val() currently on evaluate on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml :/
-- [ ] There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
-
-
 ## Setup the Repo
 ```
 # Create a conda environment for yolov8-mtl and activate it
@@ -32,4 +24,9 @@ conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cud
 1. [For multi-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/1.%20multi_task.md)
 2. [For single-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/2.%20single_task.md)
 
-
+Limitations:
+- [ ] The code now is hardcoded for three heads
+- [ ] We only validated the code for three-heads YOLOv8n multi-task setup 
+- [ ] As for now, there are no plans to update the code for multi-task setup other than v8
+- [ ] model.val() currently on evaluate on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml :/
+- [ ] There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
