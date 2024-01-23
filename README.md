@@ -33,17 +33,17 @@ YOLOv8-multi-detection-head
 │   │   ├── train
 │   │   ├── val
 │   │   ├── test
-│   ├── detection-ocr            (your Task 1)
+│   ├── detection-ocr            (Head 1 for Task 1)
 │   │   ├── labels
 │   │   │   ├── train
 │   │   │   ├── val
 │   │   │   ├── test
-│   ├── detection-license-plate  (your Task 2)
+│   ├── detection-license-plate  (Head 2 for Task 2)
 │   │   ├── labels
 │   │   │   ├── train
 │   │   │   ├── val
 │   │   │   ├── test
-│   ├── detection-car-colour     (your Task 3)
+│   ├── detection-car-colour     (Head 3 for Task 3)
 │   │   ├── labels
 │   │   │   ├── train
 │   │   │   ├── val
@@ -53,8 +53,8 @@ YOLOv8-multi-detection-head
 ## Multi-head setting
 1. Setup model config
 - For example, our model config is: ```YOLOv8-multi-detection-head/ultralytics/models/v8/yolov8-multi.yaml```
-- Change ```tnc``` to the total number of class (sum of all tasks)
-- ![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true)
+- Change ```tnc``` to the total number of class (sum of all tasks) </br>
+&nbsp;&nbsp;;![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true)
 - Change the class number for each head you have
-- In our case, our Head/Task 1, 2, 3 has 34, 1, 6 classes, respectively
-- ![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
+- In our case, our Head (1, 2, 3) has (34, 1, 6) classes, respectively </br>
+&nbsp;&nbsp;![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
