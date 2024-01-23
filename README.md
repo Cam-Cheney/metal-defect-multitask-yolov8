@@ -4,6 +4,7 @@
 This repository is developed for multi-task learning using YOLOv8n backbone with two detection heads. The codebase has been developed with ultralytics==8.0.105 and torch==1.13.1+cu117.
 
 Limitations:
+- [ ] The code now is hardcoded for three heads
 - [ ] currently we only validate for YOLOv8n multi-task setup
 - [ ] as for now, there are no plans to update the code for multi-task setup other than v8
 - [ ] model.val() currently on evaluate on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml :/
