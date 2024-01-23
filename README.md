@@ -45,41 +45,19 @@ YOLOv8-multi-detection-head
 │   │   ├── train
 │   │   ├── val
 │   │   ├── test
-│   ├── detection-ocr
+│   ├── detection-ocr            (your Task 1)
 │   │   ├── labels
 │   │   │   ├── train
 │   │   │   ├── val
 │   │   │   ├── test
-│   ├── detection-license-plate
+│   ├── detection-license-plate  (your Task 2)
 │   │   ├── labels
 │   │   │   ├── train
 │   │   │   ├── val
 │   │   │   ├── test
-│   ├── detection-car-colour
+│   ├── detection-car-colour     (your Task 3)
 │   │   ├── labels
 │   │   │   ├── train
 │   │   │   ├── val
 │   │   │   ├── test
-
-The id represent the correspondence relation
-├─dataset root
-│ ├─images
-│ │ ├─train
-│ │ ├─val
-│ │ ├─test
-│ ├─detection-ocr
-│ │ ├─labels
-│ │ │ ├─train
-│ │ │ ├─val
-│ │ │ ├─test
-│ ├─detection-license-plate
-│ │ ├─labels
-│ │ │ ├─train
-│ │ │ ├─val
-│ │ │ ├─test
-│ ├─detection-car-colour
-│ │ ├─labels
-│ │ │ ├─train
-│ │ │ ├─val
-│ │ │ ├─test
 ```
