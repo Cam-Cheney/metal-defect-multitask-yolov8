@@ -85,8 +85,10 @@ sys.path.insert(0, os.path.dirname(os.getcwd()))
 
 from ultralytics import YOLO
 
+# load your model with weights
 model = YOLO('runs/detect/80epochs_resume_all/weights/best.pt') # Validate the model
 
+# validate on your dataset
 model.val(data='datasets/multi.yaml', task='multi', conf=0.2, iou=0.1, imgsz=960)
 ```
 
