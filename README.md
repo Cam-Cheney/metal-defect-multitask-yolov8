@@ -27,7 +27,7 @@ conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cud
 ```
 
 ## How to use the repo
-1. [For multi-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/0.%20multi_task.md)
-2. [For single-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/1.%20single_task.md)
+1. [For multi-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/1.%20multi_task.md)
+2. [For single-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/2.%20single_task.md)
 
 
