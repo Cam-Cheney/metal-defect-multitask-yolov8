@@ -72,7 +72,7 @@ labels_list:                       # TODO: must follow the exact naming and sequ
 
 tnc: 41  # number of classes       # TODO: total number of classes
 nc_list: [34, 1, 6]                # TODO: number of classes for each head/task
-map: [None, None, None]
+map: [None, None, None]            # TODO: if you have N number of heads, then change to N number of None
 
 # Classes for all tasks            # TODO: list down the names for each class ID
 names:
