@@ -24,7 +24,8 @@ cd YOLOv8-multi-detection-head
 conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
 ```
 
-## Multi-head setting (example)
+<details><summary> ## Multi-head setting (example) </summary>
+
 1. Dataset format
 - Dataset format for multi-task
 ```
@@ -133,3 +134,5 @@ model.val(data='datasets/multi.yaml', task='multi', conf=0.2, iou=0.1, imgsz=960
 ```
 
 6. Inference
+
+</details>
