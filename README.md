@@ -53,5 +53,5 @@ YOLOv8-multi-detection-head
 1. Setup model config
 - For example, our model config is: ```YOLOv8-multi-detection-head/ultralytics/models/v8/yolov8-multi.yaml```
 - Change ```tnc``` to the total number of class (sum of all tasks)
-![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true) </br>
-![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
+- ![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true) 
+- ![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
