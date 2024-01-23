@@ -3,21 +3,16 @@
 
 This repository is developed for multi-task learning using YOLOv8n backbone with two detection heads. The codebase has been developed with ultralytics==8.0.105 and torch==1.13.1+cu117.
 
-## Download the Repo
-
-- Create a conda environment for yolov8-mtl and activate it
+## Setup the Repo
 ```
+# Create a conda environment for yolov8-mtl and activate it
 conda create --name yolov8-mtl python=3.8.10 -y
 conda activate yolov8-mtl
-```
 
-- Install git
-```
+# install git (if you haven do so)
 sudo apt install git
-```
 
-- Clone the repository
-```
+# clone the repo
 git clone https://github.com/yinloonkhor/YOLOv8-multi-detection-head.git
 ```
 
