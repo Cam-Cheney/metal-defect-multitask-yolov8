@@ -5,6 +5,7 @@ This repository is developed for multi-task learning using YOLOv8n backbone with
 
 Limitations:
 - [ ] currently we only validate for YOLOv8n multi-task setup
+- [ ] as for now, there are no plans to update the code for multi-task setup other than v8
 
 ## Setup the Repo
 ```
@@ -53,5 +54,7 @@ YOLOv8-multi-detection-head
 1. Setup model config
 - For example, our model config is: ```YOLOv8-multi-detection-head/ultralytics/models/v8/yolov8-multi.yaml```
 - Change ```tnc``` to the total number of class (sum of all tasks)
-- ![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true) 
+- ![multi_tnc](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_tnc.png?raw=true)
+- Change the class number for each head you have
+- In our cae, our Head/Task 1, 2, 3 has 34, 1, 6 classes, respectively
 - ![multi_detect_head](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/assets/multi_detect_head.png?raw=true)
