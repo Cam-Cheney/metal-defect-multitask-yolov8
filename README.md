@@ -36,5 +36,6 @@ To address Limitation 1 and 2, you can edit [YOLOv8-multi-detection-head/ultraly
 
 ## TODO
 - [ ] How to adaptively load number of heads (for YOLOv8n only)
-- [ ] model.val fix
+- [ ] model.val fix, so that it can take test dataset instead of val
 - [ ] Colab for multi-task training + our data
+- [ ] How to dynamically load the weigthage for each detect head loss
