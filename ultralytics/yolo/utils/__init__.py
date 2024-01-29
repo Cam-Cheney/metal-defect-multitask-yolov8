@@ -695,8 +695,10 @@ def get_settings(file=SETTINGS_YAML, version='0.0.3'):
         'settings_version': version}  # Ultralytics settings version
 
     with torch_distributed_zero_first(RANK):
-        if not file.exists():
-            yaml_save(file, defaults)
+        # edited
+        #if not file.exists():
+            #yaml_save(file, defaults)
+        yaml_save(file, defaults)
         settings = yaml_load(file)
 
         # Check that settings keys and types match defaults
