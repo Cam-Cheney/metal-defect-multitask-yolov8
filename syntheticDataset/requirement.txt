@@ -1,0 +1,4 @@
+Version:
+opencv-python==4.9.0.80
+trdg==1.8.0
+imutils==0.5.4
