@@ -1,4 +1,6 @@
-Version:
+openvino==2023.1.0
+scipy==1.10.1
 opencv-python==4.9.0.80
 trdg==1.8.0
 imutils==0.5.4
+

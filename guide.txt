@@ -7,7 +7,7 @@ torch==1.13.1+cu117
 torchvision==0.14.1
 torchaudio==0.13.1
 pytorch-cuda==11.7
-openvino-2023.1.0
+openvino==2023.1.0
 
 Model
 models/v8/yolov8-multi.yaml # add model yaml
