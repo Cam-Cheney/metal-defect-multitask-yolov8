@@ -39,9 +39,9 @@
 - Upload the synthetic dataset to Roboflow again for train test split and augmentation
 - Augmentation settings:
   ```
-  -	Preprocessing
+  o	Preprocessing
     o	Auto-Orient: Applied
-  -	Augmentations
+  o	Augmentations
     o	Outputs per training example: 3
     o	Brightness: Between -25% and +25%
     o	Exposure: Between -15% and +15%
