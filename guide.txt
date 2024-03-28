@@ -1,4 +1,5 @@
 Base directory: ultralytics
+Reference: https://github.com/JiayuanWang-JW/YOLOv8-multi-task/tree/main
 
 Version:
 ultralytics==8.0.105
@@ -33,4 +34,7 @@ data/build.py # edit build_dataloader
 data/dataset.py # add get_multi_labels and edit collate_fn
 data/utils.py # add multi_img2label_paths
 data/base.py # add get_multi_labels and edit few functions
-data/augment.py # modified from github because too many functions
+data/augment.py # modified from github repo because too many functions
+
+FLOPs
+yolo/utils/torch_utils # edit get_flops
