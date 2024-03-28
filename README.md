@@ -5,6 +5,10 @@ This repository is developed for multi-task learning using YOLOv8n backbone with
 
 The codebase has been developed with `ultralytics==8.0.105` and `torch==1.13.1+cu117`.
 
+## Illustration of Multi-Task YOLO
+![Picture1](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/assets/150366989/63e478f1-5d57-4dba-aa3f-fc42f2698280)
+
+
 ## Setup the Repo
 ```
 # Create a conda environment for yolov8-mtl and activate it
