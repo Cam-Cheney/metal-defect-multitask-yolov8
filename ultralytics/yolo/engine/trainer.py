@@ -295,12 +295,19 @@ class BaseTrainer:
             self.plot_idx.extend([base_idx, base_idx + 1, base_idx + 2])
         epoch = self.epochs  # predefine for resume fully trained model edge cases
 
-        # Freeze backbone # edited
-        # for name, para in self.model.named_parameters():
-        #     layer = int(name.split('.')[1])
-        #     # if layer <= 8 or (layer >= 36 and layer <= 45) or layer >= 48:
-        #     if (layer >= 36 and layer <= 45) or layer == 48:
-        #         para.requires_grad = False
+        # Freeze backbone or head # edited
+        # True = frozen, False = unfrozen
+        backbone, OCR, LP, VCR = False, False, False, False
+        for name, para in self.model.named_parameters():
+            layer = int(name.split('.')[1])
+            if layer <= 9 and backbone:
+                para.requires_grad = False
+            if ((layer >= 10 and layer <= 21) or layer == 46) and OCR:
+                para.requires_grad = False
+            if ((layer >= 22 and layer <= 33) or layer == 47) and LP:
+                para.requires_grad = False
+            if ((layer >= 34 and layer <= 45) or layer == 48) and VCR:
+                para.requires_grad = False
 
         for epoch in range(self.start_epoch, self.epochs):
             self.epoch = epoch
@@ -354,9 +361,9 @@ class BaseTrainer:
                                 self.mul_loss[count] *= world_size
                             self.subloss[count] = (self.subloss[count] * i + self.mul_loss_items[count]) / (i + 1) if self.subloss[count] is not None \
                                 else self.mul_loss_items[count]
-                        self.loss = sum(self.mul_loss)
-                        # OCR, LP, CC
-                        # self.loss = 0.6*self.mul_loss[0] + 0.3*self.mul_loss[1] + 0.1*self.mul_loss[2]
+                        # self.loss = sum(self.mul_loss)
+                        # OCR, LP, VCR
+                        self.loss = 0.8*self.mul_loss[0] + 0.1*self.mul_loss[1] + 0.1*self.mul_loss[2]
                         self.tloss = self.subloss
                     else:
                         preds = self.model(batch['img'])

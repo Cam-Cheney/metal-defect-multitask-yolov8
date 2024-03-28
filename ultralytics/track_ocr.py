@@ -69,7 +69,7 @@ def arrange_characters(roi, plates, license_plates, char_bboxes, colour='-', car
     
     return license_plates, car_list
 
-def ocr_grouping(results, prev_id, roi, count):
+def ocr_grouping(results, prev_id, roi, count, ocr):
     # Car colour detection
     car_result = results[2][0]
     colours = car_result.names[2]
@@ -118,16 +118,17 @@ def ocr_grouping(results, prev_id, roi, count):
         license_plates, car_list = arrange_characters(roi, plates, license_plates, char_bboxes, colour=colour, car_list=car_list)
 
     # Logging
-    if len(car_list) > 0 and id != prev_id and id != 0:
+    if len(car_list) > 0 and id != 0:
         colour, ocr = car_list[0]
         ocr = '-' if len(ocr) == 0 else ocr
-        print(f'ID={count}: {colour.capitalize()}, {ocr}')
+        print(f'ID={id}: {colour.capitalize()}, {ocr}')
+        cv2.putText(frame, f'ID={id}: {colour.capitalize()}, {ocr}', (50, 100), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4) 
 
         prev_id = id
         count += 1
     
     # undetected car colour case
-    if len(cars) == 0 and len(license_plates) > 0 and id != prev_id and id != 0:
+    if len(cars) == 0 and len(license_plates) > 0 and id != 0:
         plates2 = []
         for license_plate in license_plates:
             plates2 = get_plate_info(license_plate, char_bboxes, char_names, plates2)
@@ -137,24 +138,47 @@ def ocr_grouping(results, prev_id, roi, count):
 
         if car_list2:
             ocr = car_list2[0][1]
-            print(f'ID={count}: -, {ocr}')
+            print(f'ID={id}: -, {ocr}')
+            cv2.putText(frame, f'ID={id}: -, {ocr}', (50, 100), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4) 
 
             prev_id = id
             count += 1
-
-    return prev_id, count
+    
+    return prev_id, count, ocr
 
 # model prediction
-model = YOLO('runs/multi/80epochs_synthetic_960_resume/weights/best.pt')
-# model = YOLO('runs/multi/80epochs_synthetic_960_resume/weights/best_openvino_model/', task='multi')
+model = YOLO('runs/multi/40epochs_synthetic_960_5set_resume20_631/weights/best.pt')
+# model = YOLO('runs/multi/80epochs_resume_960_full/weights/best_openvino_model/', task='multi')
 
 # Open the video file
-video_path = "videos/site_video.mp4"
+video_path = "videos/video.mp4"
+# video_path = 'rtsp://localhost:8554/'
 cap = cv2.VideoCapture(video_path)
+
+# start webcam
+# cap = cv2.VideoCapture(0)
+# fourcc = cv2.VideoWriter_fourcc(*'YUYV')
+# cap.set(cv2.CAP_PROP_FOURCC, fourcc)
+# cap.set(3, 1920)
+# cap.set(4, 1080)
 
 # constants
 prev_id = 0
 count = 1
+
+import time 
+
+start_time = time.time()
+frame_count = 0
+ocr = ''
+
+frame_width = 1920
+frame_height = 1080
+fps = 30
+
+# initialize the FourCC and a video writer object
+fourcc = cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
+output = cv2.VideoWriter('output.mp4', fourcc, fps, (frame_width, frame_height))
 
 # Loop through the video frames
 while cap.isOpened():
@@ -162,8 +186,10 @@ while cap.isOpened():
     success, frame = cap.read()
 
     if success:
+        frame_count += 1
         # region of interest (ROI) for car
         height, width, _ = frame.shape
+
         y_bottom = int(height * 0.98)
         x_right = int(width * 0.8)
         y_top = int(height * 0.4)
@@ -188,20 +214,22 @@ while cap.isOpened():
         cv2.rectangle(crop_frame, (x_left3, y_top3), (x_right3, y_bottom3), (0, 0, 255), 1)
 
         # Run YOLOv8 tracking on the frame, persisting tracks between frames
-        gen_results = model.track(crop_frame, persist=True, verbose=False, stream=True)
+        gen_results = model.track(crop_frame, persist=True, verbose=False, stream=True, device='cpu')
         results = list(gen_results)
 
         # display fps
         fps = 1/(sum(results[0][0].speed.values())*10**-3)
         cv2.putText(frame, f'FPS: {fps:.2f}', (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4) 
 
-        prev_id, count = ocr_grouping(results, prev_id, [(x_left3, y_top3), (x_right3, y_bottom3)], count)
+        prev_id, count, ocr = ocr_grouping(results, prev_id, [(x_left3, y_top3), (x_right3, y_bottom3)], count, ocr)
 
         # Visualize the results on the frame
         annotated_frame = results[1][0].plot()
         frame[y_top:y_bottom, x_left:x_right] = annotated_frame
         annotated_frame = cv2.resize(frame, (960, 540))
         # annotated_frame = cv2.resize(annotated_frame, (960, 540))
+
+        output.write(frame)
 
         # Display the annotated frame
         cv2.imshow("YOLOv8 Tracking", annotated_frame)
@@ -212,6 +240,10 @@ while cap.isOpened():
     else:
         # Break the loop if the end of the video is reached
         break
+
+end_time = time.time()
+time_difference = end_time - start_time
+print(f'FPS: {frame_count/time_difference}')
 
 # Release the video capture object and close the display window
 cap.release()

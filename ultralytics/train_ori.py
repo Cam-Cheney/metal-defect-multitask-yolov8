@@ -5,7 +5,7 @@ from ultralytics import YOLO
 
 # Load a model
 model = YOLO("yolov8n.pt")  # load a pretrained model (recommended for training)
-# model = YOLO('runs/detect/80epochs_synthetic/best.pt')
+# model = YOLO('runs/detect/20epochs_synthetic_OCR_640/weights/best.pt')
 
 # Train the model
-model.train(data="/home/tham/Desktop/roboflow_ocr4/data.yaml", batch=12, epochs=80, imgsz=640, val=True)
+model.train(data="/home/tham/Desktop/LP/data.yaml", batch=12, epochs=80, imgsz=960, val=True)
