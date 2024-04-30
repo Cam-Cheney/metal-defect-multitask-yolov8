@@ -439,7 +439,7 @@ def plot_results(file='path/to/results.csv', dir='', segment=False, pose=False, 
     import pandas as pd
     save_dir = Path(file).parent if file else Path(dir)
     if labels_list: # edited
-        for name, keep in [[labels_list[0] ,'first'], [labels_list[1], 'second'], [labels_list[2], 'last']]: 
+        for name, keep in [[labels_list[0] ,'first'], [labels_list[1], 'second'], [labels_list[2], 'last']]:
             if classify:
                 fig, ax = plt.subplots(2, 2, figsize=(6, 6), tight_layout=True)
                 index = [1, 4, 2, 3]

@@ -361,9 +361,9 @@ class BaseTrainer:
                                 self.mul_loss[count] *= world_size
                             self.subloss[count] = (self.subloss[count] * i + self.mul_loss_items[count]) / (i + 1) if self.subloss[count] is not None \
                                 else self.mul_loss_items[count]
-                        # self.loss = sum(self.mul_loss)
+                        self.loss = sum(self.mul_loss)
                         # OCR, LP, VCR
-                        self.loss = 0.8*self.mul_loss[0] + 0.1*self.mul_loss[1] + 0.1*self.mul_loss[2]
+                        # self.loss = 0.8*self.mul_loss[0] + 0.1*self.mul_loss[1] + 0.1*self.mul_loss[2]
                         self.tloss = self.subloss
                     else:
                         preds = self.model(batch['img'])

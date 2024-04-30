@@ -225,7 +225,7 @@ class Results(SimpleClass):
             for d in reversed(pred_boxes):
                 c, conf, id = int(d.cls), float(d.conf) if conf else None, None if d.id is None else int(d.id.item())
                 try: # edited
-                    name = ('' if id is None else f'id:{id} ') + names[1][c] 
+                    name = ('' if id is None else f'id:{id} ') + names[1][c] # TODO: Something wrong
                 except:
                     name = ('' if id is None else f'id:{id} ') + names[c]
                 label = (f'{name} {conf:.2f}' if conf else name) if labels else None

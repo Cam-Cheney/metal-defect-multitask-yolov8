@@ -111,22 +111,30 @@ def ocr_grouping(results):
 
 # model prediction
 model = YOLO('runs/multi/40epochs_synthetic_960_5set_resume20_631/weights/best.pt')
-results = model.predict(source='images/test.jpg', conf=0.2, iou=0.1, imgsz=960)
+results = model.predict(source='images/VGX1959.jpeg', conf=0.2, iou=0.1, imgsz=960)
+# gen_results = model.predict(source='videos/video.mp4', verbose=False, stream=True, conf=0.2, iou=0.1, imgsz=960)
+# results = list(gen_results)
+
+# calculate fps
+fps = 1/(sum(results[0][0].speed.values())*10**-3)
+print(f'FPS: {fps}')
 
 # organise car details
 car_list = ocr_grouping(results)
 
 # Logging
-print(f'\nPath: {results[0][0].path}')
-print(f'A total of {len(car_list)} car(s) is found.')
-print(f'{"Colour":^16}{"Plate Number":^16}')
-for car in car_list:
-    colour, ocr = car
-    print(f'{colour.capitalize():<16}{ocr:<16}')
+source_type = results[0][0].path.strip("'").split('.')[-1]
+if source_type != 'mp4':
+    print(f'\nPath: {results[0][0].path}')
+    print(f'A total of {len(car_list)} car(s) is found.')
+    print(f'{"Colour":^16}{"Plate Number":^16}')
+    for car in car_list:
+        colour, ocr = car
+        print(f'{colour.capitalize():<16}{ocr:<16}')
 
-# save image
-plotted = results[1][0].plot()
-txt = f'{colour.capitalize()}: {ocr}'
-plotted = cv2.putText(plotted, txt, (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4)
+    # save image
+    plotted = results[1][0].plot()
+    txt = f'{colour.capitalize()}: {ocr}'
+    plotted = cv2.putText(plotted, txt, (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4)
 
-cv2.imwrite('result.jpg', plotted)
+    cv2.imwrite('result.jpg', plotted)

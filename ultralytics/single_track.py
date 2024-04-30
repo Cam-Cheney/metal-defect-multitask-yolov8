@@ -204,8 +204,8 @@ chosen_model = YOLO("runs/multi/40epochs_synthetic_960_5set_resume20_631/weights
 
 
 # predict
-def predict(chosen_model, img, conf=0.5):
-   results = chosen_model.track(img, conf=conf, save_txt=False, verbose=False)
+def predict(chosen_model, img, conf):
+   results = chosen_model.track(img, verbose=False, stream=True, conf=conf, iou=0.1, imgsz=960)
 
    return results
 

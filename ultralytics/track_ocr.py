@@ -5,6 +5,7 @@ from ultralytics import YOLO
 import torch
 import cv2
 
+
 def get_plate_info(license_plate, char_bboxes, char_names, plates):
     temp_bboxes, temp_names = [], []
     out_x1_license, out_y1_license, out_x2_license, out_y2_license = license_plate
@@ -69,7 +70,7 @@ def arrange_characters(roi, plates, license_plates, char_bboxes, colour='-', car
     
     return license_plates, car_list
 
-def ocr_grouping(results, prev_id, roi, count, ocr):
+def ocr_grouping(results, prev_id, roi, ocr):
     # Car colour detection
     car_result = results[2][0]
     colours = car_result.names[2]
@@ -117,15 +118,16 @@ def ocr_grouping(results, prev_id, roi, count, ocr):
 
         license_plates, car_list = arrange_characters(roi, plates, license_plates, char_bboxes, colour=colour, car_list=car_list)
 
+
     # Logging
     if len(car_list) > 0 and id != 0:
         colour, ocr = car_list[0]
         ocr = '-' if len(ocr) == 0 else ocr
-        print(f'ID={id}: {colour.capitalize()}, {ocr}')
+        if id != prev_id:
+            print(f'ID={id}: {colour.capitalize()}, {ocr}')
         cv2.putText(frame, f'ID={id}: {colour.capitalize()}, {ocr}', (50, 100), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4) 
 
         prev_id = id
-        count += 1
     
     # undetected car colour case
     if len(cars) == 0 and len(license_plates) > 0 and id != 0:
@@ -138,13 +140,13 @@ def ocr_grouping(results, prev_id, roi, count, ocr):
 
         if car_list2:
             ocr = car_list2[0][1]
-            print(f'ID={id}: -, {ocr}')
+            if id != prev_id:
+                print(f'ID={id}: -, {ocr}')
             cv2.putText(frame, f'ID={id}: -, {ocr}', (50, 100), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4) 
 
             prev_id = id
-            count += 1
     
-    return prev_id, count, ocr
+    return prev_id, ocr
 
 # model prediction
 model = YOLO('runs/multi/40epochs_synthetic_960_5set_resume20_631/weights/best.pt')
@@ -166,9 +168,6 @@ cap = cv2.VideoCapture(video_path)
 prev_id = 0
 count = 1
 
-import time 
-
-start_time = time.time()
 frame_count = 0
 ocr = ''
 
@@ -178,7 +177,11 @@ fps = 30
 
 # initialize the FourCC and a video writer object
 fourcc = cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
-output = cv2.VideoWriter('output.mp4', fourcc, fps, (frame_width, frame_height))
+output = cv2.VideoWriter('video.mp4', fourcc, fps, (frame_width, frame_height))
+
+import time 
+
+start_time = time.time()
 
 # Loop through the video frames
 while cap.isOpened():
@@ -214,14 +217,14 @@ while cap.isOpened():
         cv2.rectangle(crop_frame, (x_left3, y_top3), (x_right3, y_bottom3), (0, 0, 255), 1)
 
         # Run YOLOv8 tracking on the frame, persisting tracks between frames
-        gen_results = model.track(crop_frame, persist=True, verbose=False, stream=True, device='cpu')
+        gen_results = model.track(crop_frame, persist=True, verbose=False, stream=True, conf=0.2, iou=0.1, imgsz=960)
         results = list(gen_results)
 
         # display fps
         fps = 1/(sum(results[0][0].speed.values())*10**-3)
         cv2.putText(frame, f'FPS: {fps:.2f}', (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2, cv2.LINE_4) 
 
-        prev_id, count, ocr = ocr_grouping(results, prev_id, [(x_left3, y_top3), (x_right3, y_bottom3)], count, ocr)
+        prev_id, ocr = ocr_grouping(results, prev_id, [(x_left3, y_top3), (x_right3, y_bottom3)], ocr)
 
         # Visualize the results on the frame
         annotated_frame = results[1][0].plot()

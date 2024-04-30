@@ -56,10 +56,10 @@ chosen_model = YOLO("runs/multi/40epochs_synthetic_960_5set_resume20_631/weights
 
 
 # predict
-def predict(chosen_model, img, conf=0.5):
-   results = chosen_model.predict(img, conf=conf, save_txt=False, verbose=False)
+def predict(chosen_model, img, conf):
+   gen_results = chosen_model.predict(img, verbose=False, stream=True, conf=conf, iou=0.1, imgsz=960)
 
-   return results
+   return list(gen_results)
 
 def ocr_grouping(results):
     # Car colour detection
@@ -70,7 +70,7 @@ def ocr_grouping(results):
     car_bboxes = car_result.boxes.xyxy
     cars = []
     for idx, item in enumerate(car_result.boxes.cls):
-        colour = colours[int(item)]
+        colour = colours[2][int(item)]
         cars.append([colour, car_bboxes[idx]])
 
 
@@ -83,7 +83,7 @@ def ocr_grouping(results):
 
     # OCR
     ocr_result = results[0][0]
-    names = ocr_result.names
+    names = ocr_result.names[0]
 
     # get characters bounding boxes
     char_bboxes = []
