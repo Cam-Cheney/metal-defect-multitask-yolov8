@@ -123,7 +123,7 @@ def generate_plate(plate_type):
 
             for img, lbl in generator:
                 image = np.array(img)
-                img_list.append(image)        
+                img_list.append(image)
 
         pad = (img_list[1].shape[1] - img_list[0].shape[1])//2
         img_list[0] = cv2.copyMakeBorder(img_list[0], 0, 0, pad, pad ,cv2.BORDER_CONSTANT)
@@ -134,6 +134,6 @@ def generate_plate(plate_type):
 
         bbox, plate = getbbox(image, plate, font, 'double')
 
-        # cv2.imwrite(f"{os.getcwd()}/plate/{plate}.png", im_v)
+        # cv2.imwrite(f"{os.getcwd()}/plate/{plate}.png", image)
     
     return image, bbox, plate

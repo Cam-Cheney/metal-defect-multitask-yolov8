@@ -179,12 +179,22 @@ def xywh2xyxy(bboxes):
 def skew_replace(ori_img, plate_type):
     # generate synthetic license plate
     new_img, xywh_boxes, plate_number = generate_plate(plate_type)
-    new_img = modifyColour(new_img)
 
+    # import os
+    # xyxy_bboxes = xywh2xyxy(xywh_boxes)
+    # box_img = new_img.copy()
+    # for idx, (x1, y1, x2, y2) in enumerate(xyxy_bboxes):
+    #     cv2.rectangle(box_img, (x1, y1), (x2, y2), color=(0,255,0), thickness=2)
+    #     cv2.putText(box_img, plate_number[idx], (x1, y2-10), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
+
+    # cv2.imwrite(f"{os.getcwd()}/plate/2box.png", box_img)
+
+    new_img = modifyColour(new_img)
     angle = -1*compute_skew(ori_img)
     if angle < -80 or angle > 80: # avoid extreme angles
         angle = 0
     
+    angle = 30
     rotated_img = rotate_image(new_img, angle)
     resize_img = cv2.resize(rotated_img, dsize=(ori_img.shape[1], ori_img.shape[0]))
     modified_img = replace(ori_img, resize_img)
@@ -197,10 +207,11 @@ def skew_replace(ori_img, plate_type):
     # plot the synthetic image
     # xyxy_bboxes = xywh2xyxy(resized_bboxes)
     # for idx, (x1, y1, x2, y2) in enumerate(xyxy_bboxes):
-    #     cv2.rectangle(modified_img, (x1, y1), (x2, y2), color=(0,255,0), thickness=1)
-    #     cv2.putText(modified_img, plate_number[idx], (x1, y1-20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (36,255,12), 1)
+    #     cv2.rectangle(modified_img, (x1, y1), (x2, y2), color=(0,255,0), thickness=2)
+    #     cv2.putText(modified_img, plate_number[idx], (x1, y2-10), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
 
     # modified_img = cv2.resize(modified_img, (960, 540))
+    # cv2.imwrite(f"{os.getcwd()}/plate/4skewed.png", modified_img)
     # cv2.imshow('image', modified_img)
     # cv2.waitKey(0)
 
