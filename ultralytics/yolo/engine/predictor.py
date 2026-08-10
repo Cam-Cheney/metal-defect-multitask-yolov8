@@ -227,8 +227,10 @@ class BasePredictor:
                                                   len(self.dataset) > 1000 or  # images
                                                   any(getattr(self.dataset, 'video_flag', [False]))):  # videos
             LOGGER.warning(STREAM_WARNING)
-        if self.args.task == 'multi': # edited # TODO: Hardcoded
-            self.vid_path, self.vid_writer = [[None] * self.dataset.bs, [None] * self.dataset.bs, [None] * self.dataset.bs], [[None] * self.dataset.bs, [None] * self.dataset.bs, [None] * self.dataset.bs] 
+        if self.args.task == 'multi': # edited
+            head_count = 2
+            self.vid_path = [[None] * self.dataset.bs for _ in range(head_count)]
+            self.vid_writer = [[None] * self.dataset.bs for _ in range(head_count)]
         else:
             self.vid_path, self.vid_writer = [None] * self.dataset.bs, [None] * self.dataset.bs
 
@@ -308,7 +310,7 @@ class BasePredictor:
                 if self.args.save and self.plotted_img is not None:
                     if self.args.task == 'multi': # edited
                         for idx in range(len(preds)):
-                            name = p.name.replace('.mp4', f'_head{idx}.mp4')
+                            name = p.name.replace('.mp4', f'_head{idx + 1}.mp4')
                             self.save_preds(vid_cap, i, str(self.save_dir / name), idx)
                     else:
                         self.save_preds(vid_cap, i, str(self.save_dir / p.name))
@@ -320,7 +322,12 @@ class BasePredictor:
                 LOGGER.info(f'{s}{profilers[1].dt * 1E3:.1f}ms')
 
         # Release assets
-        if isinstance(self.vid_writer[-1], cv2.VideoWriter):
+        if self.args.task == 'multi':
+            for writers in self.vid_writer:
+                for writer in writers:
+                    if isinstance(writer, cv2.VideoWriter):
+                        writer.release()
+        elif isinstance(self.vid_writer[-1], cv2.VideoWriter):
             self.vid_writer[-1].release()  # release final video writer
 
         # Print results
@@ -383,7 +390,7 @@ class BasePredictor:
                         w = int(vid_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                         h = int(vid_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
                     else:  # stream
-                        fps, w, h = 30, im0.shape[1], im0.shape[0]
+                        fps, w, h = 30, im0[head].shape[1], im0[head].shape[0]
                     save_path = str(Path(save_path).with_suffix('.mp4'))  # force *.mp4 suffix on results videos
                     self.vid_writer[head][idx] = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (w, h))
                 self.vid_writer[head][idx].write(im0[head])

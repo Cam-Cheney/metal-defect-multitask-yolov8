@@ -1,82 +1,29 @@
-# The id represent the correspondence relation
-# ├─dataset root
-# │ ├─images
-# │ │ ├─train
-# │ │ ├─val
-# │ │ ├─test
-# │ ├─detection-ocr
-# │ │ ├─labels
-# │ │ │ ├─train
-# │ │ │ ├─val
-# │ │ │ ├─test
-# │ ├─detection-license-plate
-# │ │ ├─labels
-# │ │ │ ├─train
-# │ │ │ ├─val
-# │ │ │ ├─test
-# │ ├─detection-car-colour
-# │ │ ├─labels
-# │ │ │ ├─train
-# │ │ │ ├─val
-# │ │ │ ├─test
+# Dual-head metal-defect dataset.
+#
+# metal_defect_dataset/
+# ├── images/{train,val,test}
+# ├── tapping/labels/{train,val,test}
+# └── collision_damage/labels/{train,val,test}
+#
+# This first-stage configuration follows the original repository's aligned-image
+# format: every image is presented to both heads and has one label file per task.
 
-# Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
-path: /home/tham/Desktop/syntheticCarData5Set  # dataset root dir
+path: /path/to/metal_defect_dataset  # TODO: change to the absolute dataset root
 
-# Train/val/test image paths for all tasks
-train: ../images/train  # train images for object detection (relative to 'path')
-val: ../images/val  # val images for object detection (relative to 'path')
-test: ../images/test  # test images for object detection (relative to 'path') (optional)
+train: images/train
+val: images/val
+test: images/test
 
 labels_list:
-  - detection-ocr
-  - detection-license-plate
-  - detection-car-colour
+  - tapping
+  - collision_damage
 
-tnc: 41  # number of classes
-nc_list: [34, 1, 6]
-map: [None, None, None]
+tnc: 2
+nc_list: [1, 1]
+map: [None, None]
 
-# Classes for all tasks
+# Global class IDs used by the current multi-task loader. Tapping labels use 0;
+# collision-damage labels use 1 and are remapped to local class 0 during loss.
 names:
-  0: 0
-  1: 1
-  2: 2
-  3: 3
-  4: 4
-  5: 5
-  6: 6
-  7: 7
-  8: 8
-  9: 9
-  10: A
-  11: B
-  12: C
-  13: D
-  14: E
-  15: F
-  16: G
-  17: H
-  18: J
-  19: K
-  20: L
-  21: M
-  22: N
-  23: P
-  24: Q
-  25: R
-  26: S
-  27: T
-  28: U
-  29: V
-  30: W
-  31: X
-  32: Y
-  33: Z
-  34: licensePlate
-  35: blue
-  36: grey
-  37: black
-  38: red
-  39: silver
-  40: white
+  0: thread
+  1: collision_damage

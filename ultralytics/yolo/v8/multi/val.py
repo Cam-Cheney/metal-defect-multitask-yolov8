@@ -25,7 +25,7 @@ class MultiValidator(BaseValidator):
         self.is_coco = False
         self.class_map = None
 
-        self.metrics = [DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot), DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot), DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot)]
+        self.metrics = [DetMetrics(save_dir=self.save_dir, on_plot=self.on_plot) for _ in range(2)]
         self.iouv = torch.linspace(0.5, 0.95, 10)  # iou vector for mAP@0.5:0.95
         self.niou = self.iouv.numel()
 
@@ -47,6 +47,8 @@ class MultiValidator(BaseValidator):
 
     def init_metrics(self, model): # edited
         """Initialize evaluation metrics for YOLO."""
+        if len(self.data['labels_list']) != 2 or len(self.data['nc_list']) != 2:
+            raise ValueError('The dual-head model requires exactly two labels_list and nc_list entries.')
         val = self.data.get(self.args.split, '')  # validation path
         self.is_coco = isinstance(val, str) and 'coco' in val and val.endswith(f'{os.sep}val2017.txt')  # is COCO
         self.class_map = ops.coco80_to_coco91_class() if self.is_coco else list(range(1000))

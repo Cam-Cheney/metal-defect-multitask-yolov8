@@ -1,13 +1,16 @@
-# YOLOv8 Multi Detection Head
+# YOLOv8 Dual-Head Metal Defect Detection
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1eUhu0sCu-mOu7GQ5IOZIISJExeWkEPSl?usp=sharing) </br>
 
-This repository is developed for multi-task learning using YOLOv8n backbone with three detection heads. Specifically, the three heads include: i) Optical Character Recognition (OCR) ii) License plate (LP) detection and iii) Vehicle Colour Recognition (VCR). Unlike the prevalent two-stage Automatic License Plate Recognition (ALPR) systems, our solution introduces a novel one-stage YOLO-based multi-task model. It incorporates additional object detection heads onto the YOLO backbone, allowing for parallel processing and efficient real-time detection for all three tasks.
+This fork adapts the original multi-task YOLOv8n project to metal-defect inspection. A shared YOLOv8n backbone feeds two independent detection heads:
 
-The codebase has been developed with `ultralytics==8.0.105` and `torch==1.13.1+cu117`.
+```text
+Input image -> shared YOLOv8n backbone -> Head 1: thread
+                                      -> Head 2: collision_damage
+```
 
-## Illustration of Multi-Task YOLO
-![Model Architecture](https://github.com/user-attachments/assets/659dd998-8a3d-4050-937b-97772816b061)
+Both heads currently contain one class. The shared backbone can learn from both tasks while each head keeps its own detection output.
 
+The codebase is based on `ultralytics==8.0.105`. For an RTX 4060 Windows machine, use PyTorch 2.0.1 with CUDA 11.8.
 
 ## Setup the Repo
 ```
@@ -15,36 +18,32 @@ The codebase has been developed with `ultralytics==8.0.105` and `torch==1.13.1+c
 conda create --name yolov8-mtl python=3.8.10 -y
 conda activate yolov8-mtl
 
-# install git (if you havent do so)
-sudo apt install git
-
 # clone and go to the repo
-git clone https://github.com/yinloonkhor/YOLOv8-multi-detection-head.git
-cd YOLOv8-multi-detection-head
+git clone https://github.com/Cam-Cheney/metal-defect-multitask-yolov8.git
+cd metal-defect-multitask-yolov8
 
-# install pytorch 1.13.1
-conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
+# install PyTorch with CUDA 11.8
+conda install pytorch==2.0.1 torchvision==0.15.2 torchaudio==2.0.2 pytorch-cuda=11.8 -c pytorch -c nvidia
 
 # install other dependencies
 pip install -r requirements.txt 
 ```
 
 ## How to use the repo?
-1. [For multi-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/1.%20multi_task.md)
-2. [For single-task setup](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/docs/2.%20single_task.md)
+1. [For multi-task setup](docs/1.%20multi_task.md)
+2. [For single-task setup](docs/2.%20single_task.md)
 
 
 ## Limitations:
-1. The code is now hardcoded for three heads
-2. We only validated the code for three-heads YOLOv8n multi-task setup 
-3. As for now, there is no plan to update the code for multi-task setup other than v8
-4. model.val() currently evaluates on val dataset. If you want to test on test dataset, please swap the file path of val/test in the data.yaml
-5. There are certain parts in this code which is hardcoded for this implementation. Do modify to implement your idea. The modification is done sequentially as written in guide.txt. Every edited part is commented with ‘# Edited’ for ease of finding.
-
-To address Limitation 1 and 2, you can edit [YOLOv8-multi-detection-head/ultralytics/nn/tasks.py](https://github.com/yinloonkhor/YOLOv8-multi-detection-head/blob/main/ultralytics/nn/tasks.py)
+1. The current model is configured for exactly two detection heads.
+2. This first-stage loader retains the upstream aligned-image assumption: both tasks use the same image set with separate label folders.
+3. Training on two independent product-image datasets with task-aware loss routing is planned for the next stage.
+4. Multi-task support is limited to YOLOv8 in this codebase.
+5. `model.val()` currently evaluates the configured `val` split. Change the dataset YAML when evaluating the test split.
 
 ## TODO
-- [ ] How to adaptively load number of heads (for YOLOv8n only)
+- [ ] Add task-aware batches for separate tapping and collision-damage image sets
+- [ ] Make the number of detection heads fully configurable
 - [ ] model.val fix, so that it can take test dataset instead of val
 - [ ] Colab for multi-task training + our data
-- [ ] How to dynamically load the weightage for each detect head
+- [ ] Configure per-task loss weights from YAML

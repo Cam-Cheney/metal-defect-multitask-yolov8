@@ -322,79 +322,40 @@ class MultiBaseModel(nn.Module): # edited
         model = weights['model'] if isinstance(weights, dict) else weights  # torchvision models are not dicts
         csd = model.float().state_dict()  # checkpoint state_dict as FP32
 
-        if len(list(csd.items())) < 741:
+        source_detect_index = 22
+        target_detect_indices = [34, 35]
+        source_layer_indices = {int(key.split('.')[1]) for key in csd if key.startswith('model.')}
+        loading_single_head_weights = (source_detect_index in source_layer_indices and
+                                       not any(index in source_layer_indices for index in target_detect_indices))
+
+        if loading_single_head_weights:
             import copy
             from collections import OrderedDict
 
             new_csd = []
 
-            head_1_idx = [12, 15, 16, 18, 19, 21]
-            task_1_idx = [22]
+            source_head_indices = [12, 15, 16, 18, 19, 21]
+            target_head_2_indices = [24, 27, 28, 30, 31, 33]
+            head_2_mapping = dict(zip(source_head_indices, target_head_2_indices))
 
-            new_head_1_idx = [12, 15, 16, 18, 19, 21]
-            new_task_1_idx = [46]
-
-            new_head_2_idx = [24, 27, 28, 30, 31, 33]
-            new_task_2_idx = [47]
-            
-            new_head_3_idx = [36, 39, 40, 42, 43, 45]
-            new_task_3_idx = [48]
-
-            cache = None
             for key, item in csd.items():
-               # get layer index
-               index = key.replace('model.', '')
-               index = index[:index.find('.')]
-               index = int(index)
-               if (cache is not None) and (cache != index):
-                   try:
-                       _ = head_1_idx.pop(0)
-                       _ = new_head_1_idx.pop(0)
-                       _ = new_head_2_idx.pop(0)
-                       _ = new_head_3_idx.pop(0)
-                   except:
-                       pass
+                # Get the model layer index from keys such as ``model.12.cv1.conv.weight``.
+                index = int(key.split('.')[1])
 
-               # transfer head
-               if index in head_1_idx:
-                   cache = head_1_idx[0]
-                   i = new_head_1_idx[0]
-                   j = new_head_2_idx[0]
-                   k = new_head_3_idx[0]
+                if index == source_detect_index:
+                    # The stock YOLOv8 Detect layer becomes two independent task Detect layers.
+                    for target_index in target_detect_indices:
+                        new_key = key.replace(f'model.{index}.', f'model.{target_index}.', 1)
+                        new_csd.append((new_key, copy.deepcopy(item)))
+                else:
+                    # Backbone and Head 1 keep their original layer indices.
+                    new_csd.append((key, item))
 
-                   new_key = key.replace(str(i), str(j))
-                   new_item = copy.deepcopy(item)
-
-                   new_key2 = key.replace(str(i), str(k))
-                   new_item2 = copy.deepcopy(item)
-
-                   new_csd.append((key, item))		# head 1
-                   new_csd.append((new_key, new_item))	# head 2
-                   new_csd.append((new_key2, new_item2))	# head 3
-
-               # transfer task
-               elif index in task_1_idx:
-                   cache = task_1_idx[0]
-                   i = cache
-                   j = new_task_1_idx[0]
-                   k = new_task_2_idx[0]
-                   l = new_task_3_idx[0]
-
-                   new_key = key.replace(str(i), str(j))
-                   new_item = copy.deepcopy(item)
-                   new_csd.append((new_key, new_item))	# task 1
-
-                   new_key = key.replace(str(i), str(k))
-                   new_item = copy.deepcopy(item)
-                   new_csd.append((new_key, new_item))	# task 2
-
-                   new_key2 = key.replace(str(i), str(l))
-                   new_item2 = copy.deepcopy(item)
-                   new_csd.append((new_key2, new_item2))	# task 3
-
-               # just append ori one
-               else:
-                   new_csd.append((key, item))
+                    # Initialize Head 2's parameterized neck layers from Head 1.
+                    if index in head_2_mapping:
+                        target_index = head_2_mapping[index]
+                        new_key = key.replace(f'model.{index}.', f'model.{target_index}.', 1)
+                        new_csd.append((new_key, copy.deepcopy(item)))
             
             csd = list(csd.items())
             LOGGER.info(f'Original, we have {len(csd)} weights')
